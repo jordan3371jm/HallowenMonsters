@@ -2129,6 +2129,11 @@ export default function App() {
         }}
         onTurn={onBattleTurn}
         onCheckpoint={saveBattleCheckpoint}
+        tipsSeen={persistentData.tipsSeen || []}
+        onTipSeen={id => {
+          setPersistentData(prev => (prev.tipsSeen || []).includes(id) ? prev : { ...prev, tipsSeen: [...(prev.tipsSeen || []), id] });
+          trackEvent('tutorial_tip', { tip: id });
+        }}
         onFinish={onBattleFinish}
       />
     );

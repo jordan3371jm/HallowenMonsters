@@ -1,3 +1,17 @@
+# Halloween Monsters — versione 2.6.3
+
+## Consigli per chi inizia
+- Prima non c'era un tutorial: chi giocava per la prima volta si trovava in lotta senza indicazioni. Dalla telemetria di Playgama (4 novembre – 4 dicembre) circa metà dei giocatori lasciava prima di finire la prima ondata.
+- Ora nelle prime lotte compaiono tre consigli nel riquadro dei messaggi, ognuno una volta sola:
+  - al primo turno: come attaccare, e che le mosse segnate "Superefficace" fanno il doppio dei danni;
+  - quando un selvatico scende sotto il 60% dei PS: come catturarlo (Borsa → Cattura → caramella; meno PS ha, più è facile);
+  - alla prima lotta contro un allenatore: i suoi mostri non si catturano, ma batterli dà più monete e dolcetti.
+- I consigli visti restano salvati; non compaiono mai con l'autopilota. Tradotti in tutte e 5 le lingue.
+- Nuovo evento di telemetria `tutorial_tip`, per vedere quanti giocatori arrivano a ogni consiglio.
+
+## Correzioni
+- Inglese: "You threw Cursed Candy!" (prima "You threw a Empty Pumpkin!").
+
 # Halloween Monsters — versione 2.6.2
 
 ## L'autopilota continua anche in background

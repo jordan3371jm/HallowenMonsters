@@ -151,6 +151,7 @@ export interface PersistentData {
   bestRunWave: number;
   gamesCompleted?: number;
   ownedProducts?: string[];
+  tipsSeen?: string[]; // consigli del tutorial già mostrati (una volta sola)
   mostCatchesInRun: number;
   totalPlayTime: number;
   longestWinStreak: number;

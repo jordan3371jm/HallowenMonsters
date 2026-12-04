@@ -47,6 +47,9 @@ interface Props {
   onStopAutopilot?: () => void;
   autopilotLabel?: string; // testo accessibile del pulsante "Ferma"
   onWatchDoubleAd: () => Promise<boolean>;
+  /** Consigli del tutorial già mostrati: ognuno compare una volta sola. */
+  tipsSeen?: string[];
+  onTipSeen?: (id: string) => void;
   onTurn: (stats: TurnStats) => void;
   /** Stato della lotta dopo ogni turno: la partita si salva qui, così ricaricare la pagina non annulla la lotta. */
   onCheckpoint?: (state: BattleState, outcome: Outcome) => void;
@@ -682,6 +685,27 @@ export default function BattleScreen(props: Props) {
   const menuPanel = panel === 'command' || panel === 'fight' || panel === 'bag' || panel === 'team' || panel === 'target' || panel === 'pp';
   const showPrompt = menuPanel && !message;
 
+  // Tutorial: un consiglio alla volta nel box messaggi al posto di "Cosa deve
+  // fare…?", solo per chi gioca (mai con l'autopilota) e una volta per consiglio.
+  const seen = props.tipsSeen || [];
+  const enemyHpRatio = logicEnemy ? logicEnemy.stats.hp / Math.max(1, logicEnemy.stats.maxHp) : 1;
+  const tipId = autopilot || panel !== 'command' || message ? null
+    : !seen.includes('fight') ? 'fight'
+    : battle.catchable && enemyHpRatio <= 0.6 && !seen.includes('catch') ? 'catch'
+    : battle.kind === 'trainer' && !seen.includes('trainer') ? 'trainer'
+    : null;
+  const shownTipRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (tipId && shownTipRef.current !== tipId) {
+      shownTipRef.current = tipId;
+      props.onTipSeen?.(tipId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tipId]);
+  useEffect(() => { if (panel !== 'command') shownTipRef.current = null; }, [panel]);
+  // Il consiglio resta visibile per tutto il turno in cui è comparso
+  const visibleTip = panel === 'command' && !message ? (tipId || shownTipRef.current) : null;
+
   const backdrop = encounter === 'gym_leader' ? 'gym' : encounter === 'trainer' ? 'forest' : encounter === 'legendary' || encounter === 'mythical' ? 'bloodmoon' : 'graveyard';
 
   const onTapAdvance = () => { skipRef.current = true; };
@@ -743,7 +767,9 @@ export default function BattleScreen(props: Props) {
       {/* ---------- PANNELLO INFERIORE ---------- */}
       <div className="bs-panel">
         <div className="bs-textbox" onClick={onTapAdvance} role="status" aria-live="polite">
-          <p>{showPrompt ? commandPrompt : <TypedText text={message} animate={settings.animations} />}</p>
+          <p>{showPrompt
+            ? (visibleTip ? <span className="bs-tip">💡 {bt(`tip.${visibleTip}`, lang)}</span> : commandPrompt)
+            : <TypedText text={message} animate={settings.animations} />}</p>
           {panel === 'busy' && message && <span className="bs-next">▼</span>}
         </div>
 

@@ -221,6 +221,7 @@ export function migratePersistentData(data: any): PersistentData {
     bestRunWave: data.bestRunWave || data.bestWave || 0,
     gamesCompleted: data.gamesCompleted || 0,
     ownedProducts: Array.isArray(data.ownedProducts) ? data.ownedProducts : [],
+    tipsSeen: Array.isArray(data.tipsSeen) ? data.tipsSeen.filter((x: unknown) => typeof x === 'string') : [],
     mostCatchesInRun: data.mostCatchesInRun || 0,
     totalPlayTime: data.totalPlayTime || 0,
     longestWinStreak: data.longestWinStreak || 0,
