@@ -21,6 +21,7 @@ import { TypeBadge, TypeIcon } from '../components/TypeIcons';
 import { chooseBattleAction, chooseForcedSwitch, chooseMoveIndex, chooseMoveToForget, type AutoBattleMemory } from '../autopilot';
 import './battle.css';
 import { clone } from '../clone';
+import { weatherInfo } from '../progress';
 
 export interface BattleRewards {
   candies: number;
@@ -172,6 +173,7 @@ function InfoBox({ m, side, lang, kind, remaining }: { m: Monster; side: 'player
       <div className="bs-info-row">
         <span className="bs-info-name">
           {m.shiny && <span className="bs-shiny" title="Shiny">✦</span>}
+          {m.festive && <span className="bs-festive" aria-hidden="true">🎄</span>}
           {tMonster(m.id, lang)}
         </span>
         <span className="bs-info-lv">Lv.{m.level}</span>
@@ -212,6 +214,7 @@ function Sprite({ m, anim, flip, refEl, animations }: { m: Monster; anim: Anim; 
           : <span className="bs-sprite-emoji">{m.emoji}</span>}
       </div>
       {m.shiny && <span className="bs-shiny-sparkle" aria-hidden="true">✨</span>}
+      {m.festive && m.stats.hp > 0 && <span className="bs-festive-deco" aria-hidden="true">🎀</span>}
     </div>
   );
 }
@@ -561,7 +564,8 @@ export default function BattleScreen(props: Props) {
       else intro = bt('wild_appears', lang, { m: enemyName });
       await say(intro, 500);
       if (first.shiny) await say(bt('shiny', lang), 400);
-      if (battle.weather !== 'normale') await say(`${t(`weather.${battle.weather}`, lang)}: ${t(`weather.${battle.weather === 'luna_piena' ? 'spettro_boost' : battle.weather === 'nebbia' ? 'precision_down' : 'buio_spettro_boost'}`, lang)}`, 300);
+      if (props.initial.enemies.some(e => e.festive)) await say(bt('festive', lang), 400);
+      if (battle.weather !== 'normale') await say(`${t(weatherInfo[battle.weather].nameKey, lang)}: ${t(weatherInfo[battle.weather].descKey, lang)}`, 300);
       if (cancelled) return;
       setEnemyAnim('');
       setPlayerAnim('enter');
@@ -699,13 +703,14 @@ export default function BattleScreen(props: Props) {
             </g>
           </svg>
           <div className="bs-fog bs-fog-a" /><div className="bs-fog bs-fog-b" />
+          {battle.weather === 'notte_gelida' && <div className="bs-snow" />}
           <span className="bs-bat" style={{ top: '14%', left: '12%' }}>🦇</span>
           <span className="bs-bat bs-bat-2" style={{ top: '8%', left: '58%' }}>🦇</span>
         </div>
 
         <div className="bs-kind-chip">
           {encounter === 'gym_leader' ? `🏆 ${bt('ui.gym', lang)}` : encounter === 'trainer' ? `🧙 ${bt('ui.trainer', lang)}` : `🌙 ${bt('ui.wild', lang)}`}
-          {battle.weather !== 'normale' && <span className="bs-weather">{battle.weather === 'luna_piena' ? '🌕' : battle.weather === 'nebbia' ? '🌫️' : '🎃'}</span>}
+          {battle.weather !== 'normale' && <span className="bs-weather">{weatherInfo[battle.weather].emoji}</span>}
           {autopilot && props.onStopAutopilot && (
             <button
               className="bs-ap-stop"

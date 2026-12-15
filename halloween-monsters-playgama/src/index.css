@@ -280,3 +280,17 @@ html, body {
 @media (min-aspect-ratio: 2/1) {
   #root { max-width: calc(100vh * 2); margin: 0 auto; }
 }tail
+/* Natale Stregato: neve su titolo e mappa (solo trasformazioni, calcolate dalla scheda grafica) */
+.xmas-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.xmas-flake {
+  position: absolute; top: -24px; color: #e0f2fe; opacity: .75; line-height: 1;
+  text-shadow: 0 0 6px rgba(186, 230, 253, .8);
+  animation: xmas-fall linear infinite;
+  will-change: transform;
+}
+@keyframes xmas-fall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(24px, 55vh, 0) rotate(180deg); }
+  to { transform: translate3d(-12px, 110vh, 0) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .xmas-flake { animation: none; display: none; } }

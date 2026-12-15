@@ -1,3 +1,21 @@
+# Halloween Monsters — versione 2.7.0
+
+## Evento stagionale: Natale Stregato 🎄
+Dal 1° dicembre al 6 gennaio (Epifania) le terre stregate si coprono di neve. L'evento si accende e si spegne da solo con la data del dispositivo; per provarlo fuori stagione si aggiunge `?natale=1` all'indirizzo (`?natale=0` lo spegne).
+
+- **Calendario dell'Avvento Maledetto.** Nella schermata iniziale, al posto del sottotitolo, c'è il riquadro dell'evento con un regalo da aprire ogni giorno: 40 Monete Maledette, +5 per ogni regalo già aperto nell'edizione (fino a 90). Giorni speciali: Vigilia 200, Natale 300, 31 dicembre e 1° gennaio 150, Befana (6 gennaio) 250. Su computer mostra anche il conto alla rovescia per Natale.
+- **Meteo Notte Gelida ❄️.** Una lotta su quattro durante l'evento: mosse Ghiaccio +20%, neve che cade nell'arena e luna azzurra.
+- **Mostri addobbati.** Il 22% dei nemici non boss compare addobbato (🎄 accanto al nome, fiocco 🎀): la lotta dà il 50% di dolcetti in più e +20 Monete Maledette. Le statistiche non cambiano. Se lo catturi, resta addobbato.
+- **Più mostri di ghiaccio.** Un selvatico su quattro viene dai mostri di tipo Ghiaccio adatti al livello (Freddolino, Pinguombroso e le loro evoluzioni).
+- **Eventi di festa sulla mappa.** Due eventi su tre sono natalizi e i nodi evento diventano pacchi regalo 🎁 (il negozio ha un alberello 🎄): calza della Befana (dolcetti o carbone dolce), albero stregato che cura, regalo sotto l'albero (uno strumento a sorpresa), campane di mezzanotte (+5 PP), slitta fantasma (+60 dolcetti), cioccolata calda della strega, Fantasma del Natale Passato (Caramella Rara), pupazzo di neve maledetto e Krampus che ruba i dolcetti (o maledice la squadra se non ne hai).
+- **Neve** che cade su schermata iniziale e mappa (spenta con "Animazioni" disattivate nelle Impostazioni o con la riduzione del movimento del sistema).
+- Tutti i testi tradotti in italiano, inglese, francese, spagnolo e turco.
+- Telemetria: evento `xmas_gift` (giorno e monete) a ogni regalo aperto.
+
+## Codice
+- Regole e date dell'evento in `src/christmas.ts`. `buildEncounter` accetta `{ christmas: true }`; il simulatore di bilanciamento non lo passa, quindi i suoi risultati non cambiano.
+- Nuovo campo `xmasGifts` nei dati permanenti (giorni dei regali aperti), nuovo campo `festive` nei mostri.
+
 # Halloween Monsters — versione 2.6.1
 
 ## Prestazioni

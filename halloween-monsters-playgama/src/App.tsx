@@ -32,6 +32,10 @@ import { GameSettings, defaultSettings, normalizeSettings } from './settings';
 import { playSfx, setMusic, setAudioSettings, setPlatformAudio, setPlatformPaused, unlockAudio } from './audio';
 import { TypeBadge } from './components/TypeIcons';
 import { setPerfActive } from './perf';
+import {
+  isChristmasActive, canOpenGiftToday, giftReward, giftDayOf, giftsOpenedThisEdition, daysToChristmas, dayKey,
+  FESTIVE_CANDY_MULT, FESTIVE_COIN_BONUS,
+} from './christmas';
 import { apText, applyAutoUpgrades, chooseLeadIndex, chooseNode, chooseStarter, planShop } from './autopilot';
 import {
   initializePlaygama,
@@ -568,6 +572,9 @@ export default function App() {
   const [boardOpen, setBoardOpen] = useState(false);
   const [boardEntries, setBoardEntries] = useState<LeaderboardEntry[] | null>(null);
   const [doubleAdWave, setDoubleAdWave] = useState(0);
+  // Evento stagionale Natale Stregato (1 dicembre - 6 gennaio): deciso all'avvio
+  const [christmas] = useState(() => isChristmasActive());
+  const [eventIcon, setEventIcon] = useState('🔮');
 
   // Salvataggio automatico della partita in corso (solo fuori dalle lotte: una
   // lotta interrotta si ripete dalla mappa). Si cancella a fine partita.
@@ -663,6 +670,44 @@ export default function App() {
   );
 
 
+  // Natale Stregato: fiocchi di neve (posizioni fisse per evitare sfarfallio)
+  const [snowflakes] = useState(() =>
+    Array.from({ length: 18 }, (_, i) => ({
+      left: (i * 5.6 + Math.random() * 4) % 100,
+      delay: -Math.random() * 14,
+      duration: 9 + Math.random() * 9,
+      size: 10 + Math.random() * 12,
+      glyph: i % 3 === 0 ? '❅' : '❄',
+    }))
+  );
+  const renderSnow = () => (christmas && settings.animations ? (
+    <div className="xmas-snow" aria-hidden="true">
+      {snowflakes.map((f, i) => (
+        <span key={i} className="xmas-flake" style={{ left: `${f.left}%`, fontSize: f.size, animationDelay: `${f.delay}s`, animationDuration: `${f.duration}s` }}>{f.glyph}</span>
+      ))}
+    </div>
+  ) : null);
+
+  /** Calendario dell'Avvento Maledetto: un regalo di monete al giorno durante l'evento. */
+  const openChristmasGift = () => {
+    const now = new Date();
+    const opened = persistentData.xmasGifts || [];
+    if (!canOpenGiftToday(opened, now)) return;
+    const reward = giftReward(now, giftsOpenedThisEdition(opened, now));
+    const day = giftDayOf(now);
+    setPersistentData(prev => ({
+      ...prev,
+      cursedCoins: prev.cursedCoins + reward,
+      xmasGifts: [...(prev.xmasGifts || []), dayKey(now)].slice(-60),
+    }));
+    playSfx('coin');
+    import('canvas-confetti').then(({ default: confetti }) => {
+      confetti({ particleCount: 90, spread: 80, origin: { y: 0.45 }, colors: ['#dc2626', '#16a34a', '#facc15', '#e0f2fe', '#f97316'] });
+    }).catch(() => {});
+    showToast(t(day === 'normal' ? 'xmas.gift_received' : `xmas.gift_${day}`, lang).replace('{reward}', String(reward)));
+    trackEvent('xmas_gift', { day, reward });
+  };
+
   const startNewGame = () => {
     clearSavedRun();
     // Seleziona 3 starter casuali dal pool
@@ -715,8 +760,8 @@ export default function App() {
     const current = gameStateRef.current;
     const wave = current.currentWave;
     const node = current.map[nodeId];
-    const enc = buildEncounter(nodeType, wave, node ? stepOf(node) : nodeId);
-    const newWeather = getRandomWeather();
+    const enc = buildEncounter(nodeType, wave, node ? stepOf(node) : nodeId, { christmas });
+    const newWeather = getRandomWeather(christmas);
     const active = Math.max(0, current.team.findIndex(m => m.stats.hp > 0));
     const state = createBattleState({
       team: current.team, enemies: enc.enemies, active, weather: newWeather,
@@ -731,6 +776,11 @@ export default function App() {
     const ups = current.persistentData.upgrades;
     coins = Math.round(coins * (1 + 0.10 * getUpgradeLevel(ups, 'coin_magnet')) * ((current.persistentData.ownedProducts || []).includes('double_coins') ? 2 : 1));
     candies = Math.round(candies * (1 + 0.15 * getUpgradeLevel(ups, 'sweet_tooth')));
+    // Natale Stregato: i mostri addobbati portano più dolcetti e qualche moneta in più
+    if (enc.enemies.some(e => e.festive)) {
+      candies = Math.round(candies * FESTIVE_CANDY_MULT);
+      coins += FESTIVE_COIN_BONUS;
+    }
     battleKeyRef.current++;
     const battle: ActiveBattle = {
       key: battleKeyRef.current, nodeId, state, cfg: buildBattleConfig(current.persistentData.upgrades),
@@ -786,7 +836,98 @@ export default function App() {
     }
   };
 
+  /** Eventi della mappa durante il Natale Stregato. */
+  const christmasEvents = (): { icon: string; weight: number; run: () => string }[] => {
+    const addItem = (id: string, qty: number) => setGameState(prev => {
+      const items = deepClone(prev.items);
+      const item = items.find(i => i.id === id);
+      if (item) item.quantity += qty;
+      return { ...prev, items };
+    });
+    const healTeam = (amount: (m: Monster) => number, cure: boolean) => setGameState(prev => ({
+      ...prev,
+      team: prev.team.map(m => (m.stats.hp <= 0 ? m : {
+        ...m,
+        stats: { ...m.stats, hp: Math.min(m.stats.maxHp, m.stats.hp + amount(m)) },
+        ...(cure ? { status: [], statusTurns: {}, sleepTurns: undefined } : {}),
+      })),
+    }));
+    return [
+      { icon: '🧦', weight: 4, run: () => {
+        if (Math.random() < 0.75) {
+          setGameState(prev => ({ ...prev, candies: prev.candies + 40 }));
+          addItem('caramella_stregata', 2);
+          return `🧦 ${t('xmas.stocking_sweets', lang)}`;
+        }
+        setGameState(prev => ({ ...prev, candies: prev.candies + 10 }));
+        return `🪨 ${t('xmas.stocking_coal', lang)}`;
+      } },
+      { icon: '🎄', weight: 3, run: () => {
+        healTeam(m => Math.ceil(m.stats.maxHp * 0.5), true);
+        return `🎄 ${t('xmas.haunted_tree', lang)}`;
+      } },
+      { icon: '🎁', weight: 3, run: () => {
+        const gifts = ['super_pozione', 'bara_antica', 'cristallo_pp_totale', 'frammento_luna', 'lacrime_banshee', 'amuleto_maledetto'];
+        const id = gifts[Math.floor(Math.random() * gifts.length)];
+        addItem(id, 1);
+        return `🎁 ${t('xmas.gift_under_tree', lang).replace('{item}', tItem(id, lang))}`;
+      } },
+      { icon: '🔔', weight: 2, run: () => {
+        setGameState(prev => ({
+          ...prev,
+          candies: prev.candies + 20,
+          team: prev.team.map(m => ({ ...m, moves: m.moves.map(mv => ({ ...mv, pp: Math.min(mv.maxPp, mv.pp + 5) })) })),
+        }));
+        return `🔔 ${t('xmas.midnight_bells', lang)}`;
+      } },
+      { icon: '🦌', weight: 2, run: () => {
+        setGameState(prev => ({ ...prev, candies: prev.candies + 60 }));
+        return `🛷 ${t('xmas.ghost_sleigh', lang)}`;
+      } },
+      { icon: '☕', weight: 2, run: () => {
+        healTeam(() => 40, false);
+        return `☕ ${t('xmas.hot_chocolate', lang)}`;
+      } },
+      { icon: '👻', weight: 1, run: () => {
+        addItem('caramella_rara', 1);
+        return `👻 ${t('xmas.ghost_past', lang)}`;
+      } },
+      { icon: '⛄', weight: 2, run: () => {
+        setGameState(prev => ({
+          ...prev,
+          team: prev.team.map(m => (m.stats.hp <= 0 ? m : { ...m, stats: { ...m.stats, hp: Math.max(1, m.stats.hp - 12) } })),
+        }));
+        return `⛄ ${t('xmas.snowman', lang)}`;
+      } },
+      { icon: '😈', weight: 2, run: () => {
+        if (gameStateRef.current.candies >= 25) {
+          setGameState(prev => ({ ...prev, candies: Math.max(0, prev.candies - 25) }));
+          return `😈 ${t('xmas.krampus', lang)}`;
+        }
+        setGameState(prev => ({
+          ...prev,
+          team: prev.team.map(m => ({
+            ...m,
+            status: m.status.includes('maledetto') ? m.status : [...m.status, 'maledetto'] as StatusEffect[],
+          })),
+        }));
+        return `😈 ${t('xmas.krampus_curse', lang)}`;
+      } },
+    ];
+  };
+
   const handleRandomEvent = () => {
+    // Natale Stregato: due eventi su tre sono di festa
+    if (christmas && Math.random() < 0.66) {
+      const pool = christmasEvents();
+      let roll = Math.random() * pool.reduce((sum, e) => sum + e.weight, 0);
+      const ev = pool.find(e => (roll -= e.weight) < 0) ?? pool[0];
+      const msg = ev.run();
+      setEventIcon(ev.icon);
+      setGameState(prev => ({ ...prev, phase: 'event', battleLog: [msg] }));
+      return;
+    }
+    setEventIcon('🔮');
     const events = [
       // Eventi positivi - Ricompense
       { msg: `🎃 ${t('event.found_pumpkin', lang)}`, action: () => setGameState(prev => ({ ...prev, candies: prev.candies + 20 })) },
@@ -1421,6 +1562,38 @@ export default function App() {
     );
   };
 
+  const renderChristmasBanner = () => {
+    const now = new Date();
+    const opened = persistentData.xmasGifts || [];
+    const canOpen = canOpenGiftToday(opened, now);
+    const days = daysToChristmas(now);
+    const countdown = giftDayOf(now) === 'befana' ? t('xmas.befana_today', lang)
+      : days > 1 ? t('xmas.days_left', lang).replace('{n}', String(days))
+      : days === 1 ? t('xmas.one_day_left', lang)
+      : days === 0 ? t('xmas.today', lang)
+      : t('xmas.befana_soon', lang);
+    return (
+      <div className="mx-auto -mt-1 md:mt-0 mb-2 md:mb-5 [@media(max-height:760px)]:md:mb-3 w-72 md:w-96 flex items-center gap-2 rounded-2xl border-2 border-red-400/70 bg-gradient-to-r from-red-950/85 via-emerald-950/85 to-red-950/85 pl-3 pr-1 py-0.5 md:py-2 shadow-lg shadow-red-900/40 animate-fade-in" style={{ animationDelay: '1s' }}>
+        <div className="flex-1 min-w-0 text-left">
+          <p className="text-sm md:text-lg font-black text-red-200 leading-tight truncate" title={countdown}>🎄 {t('xmas.title', lang)}</p>
+          <p className="hidden md:block text-xs text-emerald-200/90 leading-tight truncate">{countdown}</p>
+          <p className="hidden md:block [@media(max-height:760px)]:md:hidden text-[11px] text-sky-200/80 leading-tight mt-0.5">{t('xmas.perks', lang)}</p>
+          <p className="hidden md:block [@media(max-height:760px)]:md:hidden text-[10px] text-red-200/70 leading-tight">{t('xmas.gift_count', lang).replace('{n}', String(giftsOpenedThisEdition(opened, now)))}</p>
+        </div>
+        <button
+          onClick={openChristmasGift}
+          disabled={!canOpen}
+          title={canOpen ? t('xmas.gift_open', lang) : t('xmas.gift_done', lang)}
+          className={`relative shrink-0 rounded-xl px-2.5 py-0.5 md:py-1.5 text-xs md:text-sm font-black border-2 leading-tight transition-all ${canOpen
+            ? 'bg-gradient-to-r from-red-600 to-red-700 border-yellow-300 text-white hover:scale-105 animate-node-pulse'
+            : 'bg-gray-800/70 border-gray-600 text-gray-400 cursor-default'}`}
+        >
+          {canOpen ? `🎁 ${t('xmas.gift_short', lang)}` : `✅ ${t('xmas.gift_tomorrow', lang)}`}
+        </button>
+      </div>
+    );
+  };
+
   const renderTitle = () => (
     <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden p-4">
       {/* Animated Background */}
@@ -1447,6 +1620,7 @@ export default function App() {
         <div className="absolute top-20 left-10 w-32 h-32 bg-purple-600/20 rounded-full blur-3xl animate-pulse-slow" />
         <div className="absolute bottom-20 right-10 w-40 h-40 bg-orange-600/20 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }} />
         <div className="absolute top-1/2 left-1/4 w-24 h-24 bg-green-600/10 rounded-full blur-2xl animate-pulse-slow" style={{ animationDelay: '4s' }} />
+        {renderSnow()}
       </div>
       
       {/* Main Content */}
@@ -1457,8 +1631,8 @@ export default function App() {
           <div className="relative mb-2 md:mb-4">
             <div className="absolute -top-8 -left-12 text-4xl animate-float-slow">👻</div>
             <div className="absolute -top-6 -right-12 text-4xl animate-float-slow" style={{ animationDelay: '1s' }}>🦇</div>
-            <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}>🕷️</div>
-            <div className="absolute -bottom-6 -right-8 text-3xl animate-float-slow" style={{ animationDelay: '3s' }}>💀</div>
+            <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}>{christmas ? '⛄' : '🕷️'}</div>
+            <div className="absolute -bottom-6 -right-8 text-3xl animate-float-slow" style={{ animationDelay: '3s' }}>{christmas ? '🎄' : '💀'}</div>
 
             {/* Hero: artwork originali dei mostri */}
             <div className="flex items-end justify-center gap-1 md:gap-4">
@@ -1507,9 +1681,11 @@ export default function App() {
           >
             <span className="text-purple-300">{t('title.monsters', lang)}</span>
           </h2>
-          <p className="text-green-400 text-sm md:text-xl mb-3 md:mb-6 [@media(max-height:760px)]:md:mb-3 italic animate-fade-in" style={{ animationDelay: '1s' }}>
-            {t('title.subtitle', lang)}
-          </p>
+          {christmas ? renderChristmasBanner() : (
+            <p className="text-green-400 text-sm md:text-xl mb-3 md:mb-6 [@media(max-height:760px)]:md:mb-3 italic animate-fade-in" style={{ animationDelay: '1s' }}>
+              {t('title.subtitle', lang)}
+            </p>
+          )}
         </div>
 
         {savedRun && (
@@ -1843,6 +2019,11 @@ export default function App() {
       gym_leader: { emoji: '⚔️', ring: 'border-amber-400',   bg: 'from-orange-600 to-red-900',     text: 'text-amber-300',  glow: 'rgba(251,146,60,0.7)' },
       rest:       { emoji: '🔥', ring: 'border-rose-400',    bg: 'from-rose-600 to-orange-900',    text: 'text-rose-300',   glow: 'rgba(251,113,133,0.6)' },
     };
+    // Natale Stregato: gli eventi diventano pacchi regalo, il negozio ha un alberello
+    if (christmas) {
+      nodeStyle.event = { ...nodeStyle.event, emoji: '🎁', ring: 'border-red-400', bg: 'from-red-600 to-emerald-900', glow: 'rgba(248,113,113,0.6)' };
+      nodeStyle.shop = { ...nodeStyle.shop, emoji: '🎄' };
+    }
 
     const hpColor = (hp: number, maxHp: number) => {
       const r = maxHp > 0 ? hp / maxHp : 0;
@@ -1919,6 +2100,7 @@ export default function App() {
           ))}
           <div className="absolute top-1/3 -left-10 w-40 h-40 bg-purple-600/15 rounded-full blur-3xl animate-pulse-slow" />
           <div className="absolute bottom-10 -right-10 w-48 h-48 bg-orange-600/10 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }} />
+          {renderSnow()}
         </div>
 
         {/* Con l'autopilota attivo lascia posto al suo riquadro in alto */}
@@ -1938,6 +2120,7 @@ export default function App() {
               {t('map.wave', lang)} {gameState.currentWave}{gameState.currentWave <= FINAL_WAVE ? ` / ${FINAL_WAVE}` : ''}
             </h2>
             {gameState.currentWave === FINAL_WAVE && <p className="text-yellow-300 font-black text-sm">👑 {t('map.final_boss', lang)}</p>}
+            {christmas && <p className="text-red-300 font-black text-xs md:text-sm">🎄 {t('xmas.title', lang)} · ❄️ {t('weather.notte_gelida', lang)}</p>}
             {gameState.currentWave > FINAL_WAVE && <p className="text-purple-300 font-black text-sm">♾️ {t('map.endless', lang)}</p>}
             {/* Progresso nodi della wave */}
             <div className="max-w-md mx-auto mt-2 md:mt-3">
@@ -2176,7 +2359,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-purple-950 via-gray-900 to-black p-3 md:p-4 flex items-center justify-center">
         <div className="bg-black/60 rounded-2xl p-6 md:p-8 border-2 border-purple-700 max-w-md w-full text-center shadow-2xl shadow-purple-900/50 animate-fade-in-up">
-          <div className="text-6xl md:text-7xl mb-4 animate-bounce-slow">{isRest ? '🔥' : '🔮'}</div>
+          <div className="text-6xl md:text-7xl mb-4 animate-bounce-slow">{isRest ? '🔥' : eventIcon}</div>
           {lines.map((line, i) => (
             <p key={i} className={`${i === 0 ? 'text-lg md:text-xl text-purple-100 font-bold' : 'text-sm md:text-base text-purple-300'} mb-3 px-2`}>{line}</p>
           ))}

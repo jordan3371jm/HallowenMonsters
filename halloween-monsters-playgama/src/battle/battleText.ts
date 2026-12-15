@@ -71,6 +71,7 @@ const T: Record<string, Entry> = {
   trainer_challenge: { en: 'A trainer challenges you! They send out {m}!', it: 'Un allenatore ti sfida! Manda in campo {m}!', fr: 'Un dresseur vous défie ! Il envoie {m} !', es: '¡Un entrenador te desafía! ¡Saca a {m}!', tr: 'Bir eğitmen sana meydan okuyor! {m} gönderdi!' },
   gym_challenge: { en: 'The Gym Leader {m} challenges you!', it: 'Il Capopalestra {m} ti sfida!', fr: "L'arène de {m} vous défie !", es: '¡El Líder de Gimnasio {m} te desafía!', tr: 'Salon Lideri {m} sana meydan okuyor!' },
   boss_appears: { en: 'A powerful {m} blocks your way!', it: 'Un potente {m} ti sbarra la strada!', fr: 'Un puissant {m} vous barre la route !', es: '¡Un poderoso {m} te bloquea el paso!', tr: 'Güçlü bir {m} yolunu kesiyor!' },
+  festive: { en: '🎄 It is decked out for a Haunted Christmas! More candies if you win!', it: '🎄 È addobbato per il Natale Stregato! Più dolcetti se vinci!', fr: '🎄 Il est décoré pour un Noël Hanté ! Plus de bonbons si tu gagnes !', es: '🎄 ¡Está decorado para una Navidad Embrujada! ¡Más dulces si ganas!', tr: '🎄 Perili Noel için süslenmiş! Kazanırsan daha çok şeker!' },
   shiny: { en: '✨ It shimmers with a ghostly glow!', it: '✨ Brilla di una luce spettrale!', fr: "✨ Il brille d'une lueur spectrale !", es: '✨ ¡Brilla con un resplandor fantasmal!', tr: '✨ Hayalet gibi bir ışıltıyla parlıyor!' },
 
   throw: { en: 'You threw a {item}!', it: 'Hai lanciato {item}!', fr: 'Vous lancez {item} !', es: '¡Lanzaste {item}!', tr: '{item} fırlattın!' },

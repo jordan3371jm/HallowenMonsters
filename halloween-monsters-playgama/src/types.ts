@@ -58,6 +58,7 @@ export interface Monster {
   shiny?: boolean; // variante luccicante rara
   isBoss?: boolean; // capopalestra / leggendari: barra PS da boss
   metaApplied?: boolean; // bonus degli strumenti del Meta Negozio già applicati
+  festive?: boolean; // mostro addobbato dell'evento Natale Stregato
 }
 
 export interface ItemType {
@@ -163,6 +164,8 @@ export interface PersistentData {
   // Pubblicità premiate -> monete
   adCoinsDate: string;
   adCoinsWatched: number;
+  // Evento Natale Stregato: giorni (AAAA-MM-GG) in cui il regalo dell'Avvento è stato aperto
+  xmasGifts?: string[];
 }
 
 export interface GameState {
