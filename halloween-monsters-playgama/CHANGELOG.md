@@ -1,3 +1,7 @@
+# Halloween Monsters — versione 2.8.2
+
+- **Natale Stregato fino al 10 gennaio** (prima finiva il 6). La Befana resta il 6 gennaio con il suo regalo da 250 Monete Maledette; dal 7 al 10 il riquadro dell'evento dice "Neve stregata fino al 10 gennaio" e i regali giornalieri continuano.
+
 # Halloween Monsters — versione 2.8.1
 
 ## Playtest su cellulare, tablet e computer
@@ -39,7 +43,7 @@ Controllate tutte le schermate a 360×640 (cellulare) e 1280×720 (computer), co
 # Halloween Monsters — versione 2.7.0
 
 ## Evento stagionale: Natale Stregato 🎄
-Dal 1° dicembre al 6 gennaio (Epifania) le terre stregate si coprono di neve. L'evento si accende e si spegne da solo con la data del dispositivo; per provarlo fuori stagione si aggiunge `?natale=1` all'indirizzo (`?natale=0` lo spegne).
+Dal 1° dicembre al 6 gennaio (Epifania) le terre stregate si coprono di neve (dalla 2.8.2 fino al 10 gennaio). L'evento si accende e si spegne da solo con la data del dispositivo; per provarlo fuori stagione si aggiunge `?natale=1` all'indirizzo (`?natale=0` lo spegne).
 
 - **Calendario dell'Avvento Maledetto.** Nella schermata iniziale, al posto del sottotitolo, c'è il riquadro dell'evento con un regalo da aprire ogni giorno: 40 Monete Maledette, +5 per ogni regalo già aperto nell'edizione (fino a 90). Giorni speciali: Vigilia 200, Natale 300, 31 dicembre e 1° gennaio 150, Befana (6 gennaio) 250. Su computer mostra anche il conto alla rovescia per Natale.
 - **Meteo Notte Gelida ❄️.** Una lotta su quattro durante l'evento: mosse Ghiaccio +20%, neve che cade nell'arena e luna azzurra.

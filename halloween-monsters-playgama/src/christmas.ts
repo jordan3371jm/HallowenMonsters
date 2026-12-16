@@ -1,4 +1,4 @@
-// Evento stagionale "Natale Stregato": dal 1° dicembre al 6 gennaio (Befana).
+// Evento stagionale "Natale Stregato": dal 1° dicembre al 10 gennaio (Befana il 6).
 // Il mondo di Halloween Monsters si copre di neve: la Befana, strega buona,
 // porta dolcetti (o carbone), Krampus ruba ai viandanti e i mostri selvatici
 // compaiono addobbati con palline e ghirlande.
@@ -33,11 +33,14 @@ function urlOverride(): boolean | null {
   return null;
 }
 
-/** L'evento è attivo dal 1° dicembre al 6 gennaio compreso. */
+/** Ultimo giorno dell'evento a gennaio (compreso). */
+export const XMAS_LAST_JAN_DAY = 10;
+
+/** L'evento è attivo dal 1° dicembre al 10 gennaio compreso. */
 export function isChristmasSeason(d: Date = new Date()): boolean {
   const m = d.getMonth();
   const day = d.getDate();
-  return m === 11 || (m === 0 && day <= 6);
+  return m === 11 || (m === 0 && day <= XMAS_LAST_JAN_DAY);
 }
 
 export function isChristmasActive(d: Date = new Date()): boolean {
@@ -45,7 +48,7 @@ export function isChristmasActive(d: Date = new Date()): boolean {
   return o ?? isChristmasSeason(d);
 }
 
-/** Anno dell'edizione dell'evento (quella del 2026 va fino al 6 gennaio 2027). */
+/** Anno dell'edizione dell'evento (quella del 2026 va fino al 10 gennaio 2027). */
 export function christmasEdition(d: Date = new Date()): number {
   return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
 }
