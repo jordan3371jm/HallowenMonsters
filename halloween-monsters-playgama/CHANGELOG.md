@@ -1,7 +1,7 @@
 # Halloween Monsters — versione 2.9.0
 
 ## Icone disegnate al posto delle emoji
-Le emoji cambiavano aspetto da un sistema all'altro (e alcune su Windows non si vedevano) e il requisito 4.3.2 di Playgama chiede di non usarle come icone. Ora il gioco ha un set di 90 icone disegnate in SVG, con contorno scuro e colori pieni, nello stile della moneta e dei pulsanti già presenti (`src/icons/gameIcons.ts`).
+Le emoji cambiavano aspetto da un sistema all'altro (e alcune su Windows non si vedevano) e il requisito 4.3.2 di Playgama chiede di non usarle come icone. Ora il gioco ha un set di 95 icone disegnate in SVG, con contorno scuro e colori pieni, nello stile della moneta e dei pulsanti già presenti (`src/icons/gameIcons.ts`).
 
 - **Mappa:** selvatico (fantasma), allenatore (cappello da strega), negozio (pozione), evento (punto di domanda, pacco regalo a Natale), capopalestra (spade), falò (fuoco), segnaposto della tappa attuale.
 - **Oggetti:** ogni oggetto ha la sua icona; le tre pozioni di sangue hanno colori diversi (rossa, cremisi, viola). Valgono in Bottega, inventario, borsa della battaglia e lancio della cattura.
