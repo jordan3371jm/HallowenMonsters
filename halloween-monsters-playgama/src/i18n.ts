@@ -34,7 +34,8 @@ const translations: Record<string, Record<Language, string>> = {
 
   // EVENTO NATALE STREGATO
   'xmas.title': { en: 'Haunted Christmas', it: 'Natale Stregato', fr: 'Noël Hanté', es: 'Navidad Embrujada', tr: 'Perili Noel' },
-  'xmas.banner': { en: 'Snow falls on the haunted lands until January 6th', it: 'La neve cade sulle terre stregate fino al 6 gennaio', fr: 'La neige tombe sur les terres hantées jusqu\'au 6 janvier', es: 'La nieve cae sobre las tierras embrujadas hasta el 6 de enero', tr: 'Kar, 6 Ocak\'a kadar perili topraklara yağıyor' },
+  'xmas.until': { en: 'Haunted snow until January 10th', it: 'Neve stregata fino al 10 gennaio', fr: 'Neige hantée jusqu\'au 10 janvier', es: 'Nieve embrujada hasta el 10 de enero', tr: 'Perili kar 10 Ocak\'a kadar' },
+  'xmas.banner': { en: 'Snow falls on the haunted lands until January 10th', it: 'La neve cade sulle terre stregate fino al 10 gennaio', fr: 'La neige tombe sur les terres hantées jusqu\'au 10 janvier', es: 'La nieve cae sobre las tierras embrujadas hasta el 10 de enero', tr: 'Kar, 10 Ocak\'a kadar perili topraklara yağıyor' },
   'xmas.perks': { en: '❄️ Frozen Night · 🎄 decorated monsters · 🎁 festive events', it: '❄️ Notte Gelida · 🎄 mostri addobbati · 🎁 eventi di festa', fr: '❄️ Nuit Glaciale · 🎄 monstres décorés · 🎁 événements festifs', es: '❄️ Noche Helada · 🎄 monstruos decorados · 🎁 eventos festivos', tr: '❄️ Donmuş Gece · 🎄 süslü canavarlar · 🎁 bayram etkinlikleri' },
   'xmas.days_left': { en: '{n} days to Christmas', it: 'Mancano {n} giorni a Natale', fr: 'Noël dans {n} jours', es: 'Faltan {n} días para Navidad', tr: 'Noel\'e {n} gün kaldı' },
   'xmas.one_day_left': { en: 'Tomorrow is Christmas!', it: 'Domani è Natale!', fr: 'Demain c\'est Noël !', es: '¡Mañana es Navidad!', tr: 'Yarın Noel!' },

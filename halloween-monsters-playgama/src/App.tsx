@@ -572,7 +572,7 @@ export default function App() {
   const [boardOpen, setBoardOpen] = useState(false);
   const [boardEntries, setBoardEntries] = useState<LeaderboardEntry[] | null>(null);
   const [doubleAdWave, setDoubleAdWave] = useState(0);
-  // Evento stagionale Natale Stregato (1 dicembre - 6 gennaio): deciso all'avvio
+  // Evento stagionale Natale Stregato (1 dicembre - 10 gennaio): deciso all'avvio
   const [christmas] = useState(() => isChristmasActive());
   const [eventIcon, setEventIcon] = useState('🔮');
 
@@ -1571,6 +1571,8 @@ export default function App() {
       : days > 1 ? t('xmas.days_left', lang).replace('{n}', String(days))
       : days === 1 ? t('xmas.one_day_left', lang)
       : days === 0 ? t('xmas.today', lang)
+      // Dopo la Befana (7-10 gennaio) la neve resta fino alla fine dell'evento
+      : now.getMonth() === 0 && now.getDate() > 6 ? t('xmas.until', lang)
       : t('xmas.befana_soon', lang);
     return (
       <div className="mx-auto -mt-1 md:mt-0 mb-2 md:mb-5 [@media(max-height:760px)]:md:mb-3 w-72 md:w-96 flex items-center gap-2 rounded-2xl border-2 border-red-400/70 bg-gradient-to-r from-red-950/85 via-emerald-950/85 to-red-950/85 pl-3 pr-1 py-0.5 md:py-2 shadow-lg shadow-red-900/40 animate-fade-in" style={{ animationDelay: '1s' }}>
