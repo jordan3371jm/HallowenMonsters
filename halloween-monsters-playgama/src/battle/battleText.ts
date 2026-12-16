@@ -1,5 +1,6 @@
 // Frasi complete della battaglia con segnaposto ({m}, {move}, {n}...).
 // Frasi intere (non frammenti) per un ordine delle parole corretto in ogni lingua.
+import { stripEmoji } from '../icons/gameIcons';
 import type { Language } from '../i18n';
 
 type Entry = Record<Language, string>;
@@ -154,5 +155,5 @@ export function bt(key: string, lang: Language, vars: Record<string, string | nu
   const entry = T[key];
   let text = entry ? (entry[lang] || entry.en) : key;
   for (const [k, v] of Object.entries(vars)) text = text.split(`{${k}}`).join(String(v));
-  return text;
+  return stripEmoji(text);
 }

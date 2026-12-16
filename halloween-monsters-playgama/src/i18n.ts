@@ -1,3 +1,4 @@
+import { stripEmoji } from './icons/gameIcons';
 export type Language = 'en' | 'it' | 'fr' | 'es' | 'tr';
 
 export const languageNames: Record<Language, string> = {
@@ -799,8 +800,16 @@ const statusNames: Record<string, Record<Language, string>> = {
 // EXPORTED FUNCTIONS
 // ============================================================
 
+const tCache = new Map<string, string>();
+/** Testo tradotto, senza emoji: le icone le mette l'interfaccia (vedi GameIcon). */
 export function t(key: string, lang: Language): string {
-  return translations[key]?.[lang] || translations[key]?.en || key.replace(/_/g, ' ');
+  const ck = lang + '|' + key;
+  let out = tCache.get(ck);
+  if (out === undefined) {
+    out = stripEmoji(translations[key]?.[lang] || translations[key]?.en || key.replace(/_/g, ' '));
+    tCache.set(ck, out);
+  }
+  return out;
 }
 
 export function tMonster(id: string, lang: Language): string {
@@ -834,3 +843,4 @@ export function tType(type: string, lang: Language): string {
 export function tStatus(status: string, lang: Language): string {
   return statusNames[status]?.[lang] || statusNames[status]?.en || status.replace(/_/g, ' ');
 }
+

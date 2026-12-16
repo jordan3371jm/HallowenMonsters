@@ -4,6 +4,8 @@
 // compaiono sotto la fascia alta dello schermo, dove stanno il titolo
 // dell'ondata, l'etichetta della lotta e il pulsante "Ferma" dell'autopilota.
 
+import { splitIcons, iconSvg } from './icons/gameIcons';
+
 const queue: { message: string; durationMs: number }[] = [];
 let showing = false;
 const MAX_QUEUE = 6;
@@ -25,7 +27,15 @@ function next(): void {
   const duration = queue.length ? Math.min(item.durationMs, 2200) : item.durationMs;
   const el = document.createElement('div');
   el.setAttribute('role', 'status');
-  el.textContent = item.message;
+  // Le emoji del messaggio diventano icone disegnate (SVG del gioco)
+  for (const part of splitIcons(item.message)) {
+    if (typeof part === 'string') { el.appendChild(document.createTextNode(part)); continue; }
+    const ic = document.createElement('span');
+    ic.className = 'gicon';
+    Object.assign(ic.style, { width: '1.25em', height: '1.25em', marginRight: '2px' });
+    ic.innerHTML = iconSvg(part.icon);
+    el.appendChild(ic);
+  }
   Object.assign(el.style, {
     position: 'fixed',
     left: '50%',

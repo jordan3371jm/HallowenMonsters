@@ -1,3 +1,4 @@
+import { Emo } from './GameIcon';
 import React from 'react';
 import { getMonsterIconPath } from '../data/monsterPNGIcons';
 
@@ -54,7 +55,7 @@ export default function MonsterIcon({ monsterId, emoji, size = 'md', className =
 
   return (
     <span className={`${textSizeClasses[size]} emoji ${className}`} style={{ display: 'inline-block', lineHeight: 1 }}>
-      {emoji}
+      <Emo e={emoji} size="1em" fallback="ghost" />
     </span>
   );
 }

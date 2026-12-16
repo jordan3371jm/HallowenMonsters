@@ -3,6 +3,8 @@ import { canPurchaseUpgrade, getUpgradeCost } from './metaShop';
 import { Language, t } from './i18n';
 import { upgradeTranslations } from './upgradeTranslations';
 import { CoinIcon, TombstoneIcon, FilmIcon } from './components/UIIcons';
+import { GIcon, Emo } from './components/GameIcon';
+import type { IconName } from './icons/gameIcons';
 
 interface MetaShopProps {
   persistentData: PersistentData;
@@ -14,12 +16,12 @@ interface MetaShopProps {
   adCoinsReward: number;
 }
 
-const categoryNames: Record<string, { nameKey: string; emoji: string }> = {
-  potion: { nameKey: 'metashop.category_potion', emoji: '🧪' },
-  capture: { nameKey: 'metashop.category_capture', emoji: '🎃' },
-  exp: { nameKey: 'metashop.category_exp', emoji: '📈' },
-  item: { nameKey: 'metashop.category_item', emoji: '🎒' },
-  cosmetic: { nameKey: 'metashop.category_cosmetic', emoji: '🎨' },
+const categoryNames: Record<string, { nameKey: string; icon: IconName }> = {
+  potion: { nameKey: 'metashop.category_potion', icon: 'potion_red' },
+  capture: { nameKey: 'metashop.category_capture', icon: 'pumpkin' },
+  exp: { nameKey: 'metashop.category_exp', icon: 'up' },
+  item: { nameKey: 'metashop.category_item', icon: 'bag' },
+  cosmetic: { nameKey: 'metashop.category_cosmetic', icon: 'palette' },
 };
 
 export default function MetaShop({ persistentData, lang, onPurchase, onBack, onWatchAdForCoins, adCoinsLeft, adCoinsReward }: MetaShopProps) {
@@ -69,7 +71,7 @@ export default function MetaShop({ persistentData, lang, onPurchase, onBack, onW
             return (
               <div key={category} className="bg-black/60 rounded-xl p-4 border border-purple-800">
                 <h2 className="text-xl font-bold text-orange-400 mb-4">
-                  <span className="emoji">{categoryNames[category].emoji}</span> {t(categoryNames[category].nameKey, lang)}
+                  <GIcon name={categoryNames[category].icon} /> {t(categoryNames[category].nameKey, lang)}
                 </h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -100,7 +102,7 @@ export default function MetaShop({ persistentData, lang, onPurchase, onBack, onW
                         }`}
                       >
                         <span className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl border ${done ? 'bg-emerald-950/60 border-emerald-500/40' : 'bg-black/40 border-white/10'}`}>
-                          <span className="emoji">{!requiresMet ? '🔒' : upgrade.emoji}</span>
+                          {!requiresMet ? <GIcon name="lock" /> : <Emo e={upgrade.emoji} />}
                         </span>
                         <span className="flex-1 min-w-0">
                           <span className="flex items-start justify-between gap-2">

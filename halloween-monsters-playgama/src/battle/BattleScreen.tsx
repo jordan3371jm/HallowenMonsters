@@ -22,6 +22,7 @@ import { chooseBattleAction, chooseForcedSwitch, chooseMoveIndex, chooseMoveToFo
 import './battle.css';
 import { clone } from '../clone';
 import { weatherInfo } from '../progress';
+import { GIcon, Emo, ItemIcon } from '../components/GameIcon';
 
 export interface BattleRewards {
   candies: number;
@@ -172,8 +173,8 @@ function InfoBox({ m, side, lang, kind, remaining }: { m: Monster; side: 'player
     <div className={`bs-info bs-info-${side} ${m.isBoss ? 'bs-info-boss' : ''}`}>
       <div className="bs-info-row">
         <span className="bs-info-name">
-          {m.shiny && <span className="bs-shiny" title="Shiny">✦</span>}
-          {m.festive && <span className="bs-festive" aria-hidden="true">🎄</span>}
+          {m.shiny && <span className="bs-shiny" title="Shiny"><GIcon name="sparkle" size="0.9em" /></span>}
+          {m.festive && <span className="bs-festive" aria-hidden="true"><GIcon name="tree" size="1em" /></span>}
           {tMonster(m.id, lang)}
         </span>
         <span className="bs-info-lv">Lv.{m.level}</span>
@@ -211,17 +212,14 @@ function Sprite({ m, anim, flip, refEl, animations }: { m: Monster; anim: Anim; 
       <div className={`bs-sprite-inner ${flip ? 'bs-flip' : ''} ${m.shiny ? 'bs-shiny-img' : ''}`}>
         {!animations && m.stats.hp <= 0 ? null : src && !failed
           ? <img src={src} alt="" draggable={false} onError={() => setFailed(true)} />
-          : <span className="bs-sprite-emoji">{m.emoji}</span>}
+          : <span className="bs-sprite-emoji"><Emo e={m.emoji} size="1em" fallback="ghost" /></span>}
       </div>
-      {m.shiny && <span className="bs-shiny-sparkle" aria-hidden="true">✨</span>}
-      {m.festive && m.stats.hp > 0 && <span className="bs-festive-deco" aria-hidden="true">🎀</span>}
+      {m.shiny && <span className="bs-shiny-sparkle" aria-hidden="true"><GIcon name="sparkle" size="1em" /></span>}
+      {m.festive && m.stats.hp > 0 && <span className="bs-festive-deco" aria-hidden="true"><GIcon name="ribbon" size="1em" /></span>}
     </div>
   );
 }
 
-const ITEM_ICON: Record<string, string> = {
-  caramella_stregata: '🍬', zucca_vuota: '🎃', bara_antica: '⚰️', amuleto_maledetto: '🔮', rete_becchino: '🕸️', sfera_re_zucche: '👑',
-};
 
 export default function BattleScreen(props: Props) {
   const { lang, cfg, settings, encounter, rewards } = props;
@@ -416,7 +414,7 @@ export default function BattleScreen(props: Props) {
         break;
       }
       case 'capture': {
-        const icon = ITEM_ICON[ev.itemId] || '🍬';
+        const icon = ev.itemId;
         sfx('throw');
         setCapture({ icon, stage: 'fly', shakeN: 0 });
         await wait(520);
@@ -713,18 +711,18 @@ export default function BattleScreen(props: Props) {
           <div className="bs-fog bs-fog-a" /><div className="bs-fog bs-fog-b" />
           {battle.weather === 'notte_gelida' && <div className="bs-snow" />}
           <div className="bs-vignette" />
-          <span className="bs-bat" style={{ top: '14%', left: '12%' }}>🦇</span>
-          <span className="bs-bat bs-bat-2" style={{ top: '8%', left: '58%' }}>🦇</span>
+          <span className="bs-bat" style={{ top: '14%', left: '12%' }}><GIcon name="bat" size="1em" /></span>
+          <span className="bs-bat bs-bat-2" style={{ top: '8%', left: '58%' }}><GIcon name="bat" size="1em" /></span>
         </div>
 
         <div className="bs-kind-chip">
-          {encounter === 'gym_leader' ? `🏆 ${bt('ui.gym', lang)}` : encounter === 'trainer' ? `🧙 ${bt('ui.trainer', lang)}` : `🌙 ${bt('ui.wild', lang)}`}
-          {battle.weather !== 'normale' && <span className="bs-weather">{weatherInfo[battle.weather].emoji}</span>}
+          <GIcon name={encounter === 'gym_leader' ? 'trophy' : encounter === 'trainer' ? 'witch' : 'moon'} /> {encounter === 'gym_leader' ? bt('ui.gym', lang) : encounter === 'trainer' ? bt('ui.trainer', lang) : bt('ui.wild', lang)}
+          {battle.weather !== 'normale' && <span className="bs-weather"><Emo e={weatherInfo[battle.weather].emoji} size="1.1em" /></span>}
           {autopilot && props.onStopAutopilot && (
             <button
               className="bs-ap-stop"
               onClick={e => { e.stopPropagation(); props.onStopAutopilot?.(); }}
-            >🤖 {props.autopilotLabel}</button>
+            ><GIcon name="robot" /> {props.autopilotLabel}</button>
           )}
         </div>
 
@@ -735,7 +733,7 @@ export default function BattleScreen(props: Props) {
           {enemy && <Sprite m={enemy} anim={enemyAnim} refEl={enemyRef} animations={settings.animations} />}
           {capture && (
             <div className={`bs-capture bs-capture-${capture.stage}`} key={`${capture.stage}-${capture.shakeN}`}>
-              <span>{capture.icon}</span>
+              <ItemIcon id={capture.icon} size="1em" />
             </div>
           )}
           {popups.filter(p => p.side === 'enemy').map(p => <span key={p.id} className={`bs-pop bs-pop-${p.kind}`}>{p.text}</span>)}
@@ -762,10 +760,10 @@ export default function BattleScreen(props: Props) {
 
         {panel === 'command' && (
           <div className="bs-commands">
-            <button className="bs-cmd bs-cmd-fight" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('fight'); }}>⚔️ {bt('ui.fight', lang)}</button>
-            <button className="bs-cmd bs-cmd-bag" onClick={() => { sfx('ui_click'); setMessage(''); setBagTab(battle.catchable ? 'catch' : 'heal'); setPanel('bag'); }}>🎒 {bt('ui.bag', lang)}</button>
-            <button className="bs-cmd bs-cmd-team" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('team'); }}>🧟 {bt('ui.team', lang)}</button>
-            <button className="bs-cmd bs-cmd-run" disabled={battle.kind !== 'wild'} onClick={() => { sfx('ui_click'); runAction({ kind: 'run' }); }}>🏃 {bt('ui.run', lang)}</button>
+            <button className="bs-cmd bs-cmd-fight" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('fight'); }}><GIcon name="swords" /> {bt('ui.fight', lang)}</button>
+            <button className="bs-cmd bs-cmd-bag" onClick={() => { sfx('ui_click'); setMessage(''); setBagTab(battle.catchable ? 'catch' : 'heal'); setPanel('bag'); }}><GIcon name="bag" /> {bt('ui.bag', lang)}</button>
+            <button className="bs-cmd bs-cmd-team" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('team'); }}><GIcon name="team" /> {bt('ui.team', lang)}</button>
+            <button className="bs-cmd bs-cmd-run" disabled={battle.kind !== 'wild'} onClick={() => { sfx('ui_click'); runAction({ kind: 'run' }); }}><GIcon name="run" /> {bt('ui.run', lang)}</button>
           </div>
         )}
 
@@ -809,7 +807,7 @@ export default function BattleScreen(props: Props) {
             <div className="bs-tabs" role="tablist">
               {(['heal', 'catch', 'tools'] as BagTab[]).map(tab => (
                 <button key={tab} role="tab" aria-selected={bagTab === tab} className={`bs-tab ${bagTab === tab ? 'on' : ''}`} disabled={tab === 'catch' && !battle.catchable} onClick={() => { sfx('ui_click'); setBagTab(tab); }}>
-                  {tab === 'heal' ? '🧪' : tab === 'catch' ? '🎃' : '💎'} {bt(`ui.tab_${tab}`, lang)}
+                  <GIcon name={tab === 'heal' ? 'potion_red' : tab === 'catch' ? 'pumpkin' : 'gem'} /> {bt(`ui.tab_${tab}`, lang)}
                 </button>
               ))}
             </div>
@@ -819,7 +817,7 @@ export default function BattleScreen(props: Props) {
                 const chance = bagTab === 'catch' && logicEnemy ? Math.round(captureChance(logicEnemy, item.id, cfg.captureBonus) * 100) : null;
                 return (
                   <button key={item.id} className="bs-item" onClick={() => handleItem(item.id)}>
-                    <span className="bs-item-icon">{item.emoji}</span>
+                    <span className="bs-item-icon"><ItemIcon id={item.id} size="1em" /></span>
                     <span className="bs-item-main">
                       <span className="bs-item-name">{tItem(item.id, lang)} <span className="bs-item-qty">×{item.quantity}</span></span>
                       <span className="bs-item-desc">{tItemDesc(item.id, lang)}</span>
@@ -898,7 +896,7 @@ export default function BattleScreen(props: Props) {
       {panel === 'learn' && learnCurrent && battle.team[learnCurrent.teamIndex] && (
         <div className="bs-modal">
           <div className="bs-modal-card">
-            <h3>✨ {bt('ui.new_move_title', lang)}</h3>
+            <h3><GIcon name="sparkle" /> {bt('ui.new_move_title', lang)}</h3>
             <p className="bs-modal-text">{bt('ui.forget_which', lang, { m: tMonster(battle.team[learnCurrent.teamIndex].id, lang), move: tMove(learnCurrent.move.id, lang) })}</p>
             <div className="bs-newmove" style={{ ['--tc' as any]: typeColors[learnCurrent.move.type] }}>
               <span className="bs-move-name">{tMove(learnCurrent.move.id, lang)}</span>
@@ -924,8 +922,8 @@ export default function BattleScreen(props: Props) {
           <div className="bs-modal-card bs-victory">
             <h2>{bt('ui.victory', lang)}</h2>
             <div className="bs-rewards">
-              <div className="bs-reward"><span>🍬</span><b>+{doubled ? rewards.candies * 2 : rewards.candies}</b><small>{bt('ui.candies', lang)}</small></div>
-              {rewards.coins > 0 && <div className="bs-reward"><span>🪙</span><b>+{rewards.coins}</b><small>{bt('ui.coins', lang)}</small></div>}
+              <div className="bs-reward"><span><GIcon name="candy" size="1em" /></span><b>+{doubled ? rewards.candies * 2 : rewards.candies}</b><small>{bt('ui.candies', lang)}</small></div>
+              {rewards.coins > 0 && <div className="bs-reward"><span><GIcon name="coin" size="1em" /></span><b>+{rewards.coins}</b><small>{bt('ui.coins', lang)}</small></div>}
             </div>
             <p className="bs-rest">{bt('ui.rest_heal', lang, { n: 10 })}</p>
             {props.canDoubleAd && !doubled && rewards.candies > 0 && (
@@ -939,11 +937,11 @@ export default function BattleScreen(props: Props) {
                   if (ok) { setDoubled(true); sfx('coin'); setMessage(bt('ui.doubled', lang)); }
                 }}
               >
-                {adBusy ? '⏳' : '📺'} {bt('ui.double_ad', lang)}
+                <GIcon name={adBusy ? 'hourglass' : 'tv'} /> {bt('ui.double_ad', lang)}
               </button>
             )}
             <button className="bs-primary" disabled={adBusy} onClick={() => { sfx('ui_confirm'); finishBattle(finishedOutcome || 'victory', battle, doubled); }}>
-              {bt('ui.continue', lang)} ➜
+              {bt('ui.continue', lang)} <GIcon name="arrow" size="0.9em" />
             </button>
           </div>
         </div>
@@ -953,7 +951,7 @@ export default function BattleScreen(props: Props) {
           <div className="bs-modal-card bs-defeat">
             <h2>{bt('ui.defeat', lang)}</h2>
             <p className="bs-modal-text">{bt('defeat', lang)}</p>
-            <button className="bs-primary" onClick={() => { sfx('ui_back'); finishBattle('defeat', battle, false); }}>{bt('ui.continue', lang)} ➜</button>
+            <button className="bs-primary" onClick={() => { sfx('ui_back'); finishBattle('defeat', battle, false); }}>{bt('ui.continue', lang)} <GIcon name="arrow" size="0.9em" /></button>
           </div>
         </div>
       )}

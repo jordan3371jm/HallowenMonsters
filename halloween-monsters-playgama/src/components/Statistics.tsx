@@ -1,5 +1,6 @@
 import { Language } from '../i18n';
 import { PersistentData } from '../types';
+import { GIcon } from './GameIcon';
 
 interface StatisticsProps {
   persistentData: PersistentData;
@@ -127,7 +128,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
         <div className="bg-black/60 rounded-xl p-4 sm:p-6 border-2 border-cyan-600">
           <div className="flex justify-between items-center gap-2 mb-6">
             <h1 className="text-2xl sm:text-3xl font-bold text-cyan-400 min-w-0">
-              📊 {t.title}
+              <GIcon name="chart" /> {t.title}
             </h1>
             <button
               onClick={onBack}
