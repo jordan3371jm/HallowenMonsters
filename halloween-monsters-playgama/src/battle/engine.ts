@@ -23,7 +23,7 @@ import {
 import { bt } from './battleText';
 import { clone } from '../clone';
 
-export type Weather = 'normale' | 'luna_piena' | 'nebbia' | 'notte_halloween';
+export type Weather = 'normale' | 'luna_piena' | 'nebbia' | 'notte_halloween' | 'notte_gelida';
 export type BattleKind = 'wild' | 'trainer' | 'gym_leader';
 export type Side = 'player' | 'enemy';
 type Stat = 'attack' | 'defense' | 'speed';
@@ -236,6 +236,7 @@ export function calcDamage(
   if (hasStatus(attacker, 'bruciato')) damage *= 0.85;
   if (weather === 'luna_piena' && move.type === 'spettro') damage *= 1.2;
   if (weather === 'notte_halloween' && (move.type === 'buio' || move.type === 'spettro')) damage *= 1.2;
+  if (weather === 'notte_gelida' && move.type === 'ghiaccio') damage *= 1.2;
   damage *= getAbilityDamageMultiplier(attacker.ability, move.type, weather);
   damage *= getAbilityDefenseMultiplier(defender.ability, move.type, defender.stats.hp / Math.max(1, defender.stats.maxHp));
   return { damage: Math.max(1, Math.floor(damage)), effectiveness, crit };

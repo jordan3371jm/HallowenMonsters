@@ -8,6 +8,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/creepster": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
     "canvas-confetti": "^1.9.3",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"

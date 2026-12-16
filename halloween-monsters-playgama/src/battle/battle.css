@@ -11,7 +11,7 @@
   margin: 0 auto;
   background: #07020d;
   overflow: hidden;
-  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  font-family: "Nunito Variable", 'Segoe UI', system-ui, sans-serif;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -30,6 +30,7 @@
   min-height: min(300px, 46%);
   overflow: hidden;
   cursor: pointer;
+  container-type: size;
   background: linear-gradient(180deg, #1b0b3a 0%, #34145e 38%, #4b1f5c 58%, #22301f 62%, #18240f 100%);
 }
 .bs-bg-forest { background: linear-gradient(180deg, #071a2a 0%, #123a4a 40%, #1f4d4a 58%, #1c3318 62%, #0f200c 100%); }
@@ -38,7 +39,7 @@
 
 .bs-sky { position: absolute; inset: 0; pointer-events: none; }
 .bs-moon {
-  position: absolute; top: 7%; right: 10%; width: 74px; height: 74px; border-radius: 50%;
+  position: absolute; top: 14%; left: 36%; width: 60px; height: 60px; border-radius: 50%;
   background: radial-gradient(circle at 38% 36%, #fffbe8 0%, #ffe9a8 45%, #f2c86b 70%, #c99a3c 100%);
   box-shadow: 0 0 40px 12px rgba(255, 220, 140, .35), 0 0 120px 40px rgba(255, 180, 90, .15);
 }
@@ -95,8 +96,8 @@
 
 /* ---------- Campi, piattaforme e sprite ---------- */
 .bs-field { position: absolute; display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
-.bs-field-enemy { right: 4%; top: 16%; width: min(42%, 260px); aspect-ratio: 1; }
-.bs-field-player { left: 2%; bottom: 3%; width: min(50%, 310px); aspect-ratio: 1; }
+.bs-field-enemy { right: 4%; top: 13%; width: min(42%, 260px, 46cqh); aspect-ratio: 1; }
+.bs-field-player { left: 2%; bottom: 3%; width: min(50%, 310px, 72cqh); aspect-ratio: 1; }
 .bs-platform {
   position: absolute; left: 50%; bottom: 2%; width: 125%; height: 26%; transform: translateX(-50%);
   border-radius: 50%;
@@ -393,4 +394,62 @@
   .bs-items, .bs-teamlist { max-height: 34dvh; }
   .bs-modal-card { padding: 12px; gap: 6px; }
   .bs-modal-card h2 { font-size: 26px; }
+}
+
+/* Natale Stregato: mostri addobbati e neve della Notte Gelida */
+.bs-festive { margin-right: 3px; font-size: .9em; }
+.bs-festive-deco { position: absolute; top: 2%; left: 14%; font-size: 22px; transform: rotate(-18deg); pointer-events: none; }
+.bs-snow {
+  position: absolute; inset: -100% 0 0 0; pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 8% 12%, #fff, transparent), radial-gradient(2.5px 2.5px at 22% 38%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 37% 6%, #fff, transparent), radial-gradient(2px 2px at 51% 27%, #fff, transparent),
+    radial-gradient(2.6px 2.6px at 66% 44%, #fff, transparent), radial-gradient(1.8px 1.8px at 79% 16%, #fff, transparent),
+    radial-gradient(2.2px 2.2px at 92% 33%, #fff, transparent), radial-gradient(1.5px 1.5px at 14% 47%, #fff, transparent),
+    radial-gradient(2px 2px at 44% 49%, #fff, transparent), radial-gradient(1.7px 1.7px at 86% 3%, #fff, transparent);
+  background-size: 100% 50%;
+  opacity: .75;
+  animation: bs-snowfall 9s linear infinite;
+}
+@keyframes bs-snowfall { from { transform: translateY(0); } to { transform: translateY(50%); } }
+.weather-notte_gelida .bs-moon { filter: hue-rotate(160deg) saturate(.6); }
+.weather-notte_gelida .bs-fog { background: radial-gradient(ellipse at center, rgba(190, 225, 255, .28), transparent 70%); }
+
+/* ---------- Terreno, primo piano e atmosfera ---------- */
+/* Terreno con profondità: luce lunare al centro, bordi più scuri verso lo spettatore */
+.bs-ground {
+  position: absolute; left: 0; right: 0; top: 60%; bottom: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(190, 160, 255, .16), transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, .55), transparent 70%),
+    repeating-linear-gradient(176deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 22px);
+}
+.bs-bg-gym .bs-ground { background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255, 140, 90, .16), transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, .55), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 48px); }
+/* Erba scura agli angoli, davanti alle piattaforme */
+.bs-foreground { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 16%; fill: #0a1206; opacity: .9; z-index: 12; pointer-events: none; }
+.bs-bg-gym .bs-foreground { fill: #160806; }
+.bs-bg-bloodmoon .bs-foreground { fill: #12040a; }
+/* Fuochi fatui: solo opacità e trasformazioni */
+.bs-wisp {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle, #d9ffb0 0%, #8ce99a 40%, transparent 70%);
+  box-shadow: 0 0 10px 3px rgba(140, 233, 154, .45);
+  animation: bs-wisp 6s ease-in-out infinite; opacity: 0;
+}
+.bs-wisp-2 { animation-duration: 7.5s; animation-delay: -2.5s; background: radial-gradient(circle, #ffe8b0 0%, #ffa94d 40%, transparent 70%); box-shadow: 0 0 10px 3px rgba(255, 169, 77, .45); }
+.bs-wisp-3 { animation-duration: 9s; animation-delay: -5s; }
+@keyframes bs-wisp { 0%,100% { opacity: 0; transform: translate(0,0); } 30% { opacity: .9; } 50% { transform: translate(14px,-18px); opacity: .7; } 75% { opacity: .2; transform: translate(-8px,-30px); } }
+/* Vignettatura: occhio al centro della scena */
+.bs-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 13; background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgba(5, 0, 12, .55) 100%); }
+.bs-info-name, .bs-info-lv, .bs-kind-chip { font-family: "Lilita One", "Nunito Variable", sans-serif; font-weight: 400; letter-spacing: .02em; }
+.bs-info-name { font-size: 16px; }
+
+/* Telefono in orizzontale: l'arena e' bassa e larga, quindi i mostri vanno al centro
+   (altrimenti il riquadro del giocatore copre il nemico) */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .bs-field-enemy { right: 27%; top: 4%; }
+  .bs-field-player { left: 22%; }
 }

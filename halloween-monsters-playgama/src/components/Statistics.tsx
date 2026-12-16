@@ -21,6 +21,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Win Rate',
       monstersDefeated: 'Monsters Defeated',
       monstersCaught: 'Monsters Caught',
+      monsters: 'Monsters',
       gymLeadersDefeated: 'Gym Leaders Defeated',
       longestStreak: 'Longest Win Streak',
       favoriteMonster: 'Favorite Monster',
@@ -39,6 +40,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Percentuale Vittorie',
       monstersDefeated: 'Mostri Sconfitti',
       monstersCaught: 'Mostri Catturati',
+      monsters: 'Mostri',
       gymLeadersDefeated: 'Capipalestra Sconfitti',
       longestStreak: 'Serie Vittorie Più Lunga',
       favoriteMonster: 'Mostro Preferito',
@@ -57,6 +59,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Taux de Victoire',
       monstersDefeated: 'Monstres Vaincus',
       monstersCaught: 'Monstres Capturés',
+      monsters: 'Monstres',
       gymLeadersDefeated: 'Champions Vaincus',
       longestStreak: 'Plus Longue Série de Victoires',
       favoriteMonster: 'Monstre Favori',
@@ -75,6 +78,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Tasa de Victoria',
       monstersDefeated: 'Monstruos Derrotados',
       monstersCaught: 'Monstruos Capturados',
+      monsters: 'Monstruos',
       gymLeadersDefeated: 'Líderes Derrotados',
       longestStreak: 'Racha de Victorias Más Larga',
       favoriteMonster: 'Monstruo Favorito',
@@ -93,6 +97,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Kazanma Oranı',
       monstersDefeated: 'Yenilen Canavarlar',
       monstersCaught: 'Yakalanan Canavarlar',
+      monsters: 'Canavarlar',
       gymLeadersDefeated: 'Yenilen Liderler',
       longestStreak: 'En Uzun Galibiyet Serisi',
       favoriteMonster: 'Favori Canavar',
@@ -119,14 +124,14 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-950 via-gray-900 to-black p-4">
       <div className="max-w-2xl mx-auto">
-        <div className="bg-black/60 rounded-xl p-6 border-2 border-cyan-600">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-3xl font-bold text-cyan-400">
+        <div className="bg-black/60 rounded-xl p-4 sm:p-6 border-2 border-cyan-600">
+          <div className="flex justify-between items-center gap-2 mb-6">
+            <h1 className="text-2xl sm:text-3xl font-bold text-cyan-400 min-w-0">
               📊 {t.title}
             </h1>
             <button
               onClick={onBack}
-              className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors font-bold"
+              className="shrink-0 px-4 sm:px-6 py-3 min-h-[44px] bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors font-bold"
             >
               ← {t.back}
             </button>
@@ -168,7 +173,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
             </div>
 
             <div className="bg-purple-900/30 rounded-lg p-4 border border-purple-600">
-              <h3 className="text-white font-bold text-lg mb-3">Monsters</h3>
+              <h3 className="text-white font-bold text-lg mb-3">{t.monsters}</h3>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-gray-400 text-sm">{t.monstersDefeated}</p>

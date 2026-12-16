@@ -7,10 +7,13 @@ import { initializeAchievements, migrateObjectives } from './rewards';
 import { defaultItems } from './data/items';
 import { saveAll } from './playgama';
 import { clone } from './clone';
+import { FROZEN_NIGHT_CHANCE } from './christmas';
 
-export type Weather = 'normale' | 'luna_piena' | 'nebbia' | 'notte_halloween';
+export type Weather = 'normale' | 'luna_piena' | 'nebbia' | 'notte_halloween' | 'notte_gelida';
 
-export function getRandomWeather(): Weather {
+export function getRandomWeather(christmas = false): Weather {
+  // Natale Stregato: la Notte Gelida (mosse Ghiaccio +20%) prende il posto di parte delle notti normali
+  if (christmas && Math.random() < FROZEN_NIGHT_CHANCE) return 'notte_gelida';
   const roll = Math.random();
   if (roll < 0.15) return 'luna_piena';
   if (roll < 0.25) return 'nebbia';
@@ -23,6 +26,7 @@ export const weatherInfo: Record<Weather, { nameKey: string; emoji: string; desc
   luna_piena: { nameKey: 'weather.luna_piena', emoji: '🌕', descKey: 'weather.spettro_boost' },
   nebbia: { nameKey: 'weather.nebbia', emoji: '🌫️', descKey: 'weather.precision_down' },
   notte_halloween: { nameKey: 'weather.notte_halloween', emoji: '🎃', descKey: 'weather.buio_spettro_boost' },
+  notte_gelida: { nameKey: 'weather.notte_gelida', emoji: '❄️', descKey: 'weather.ghiaccio_boost' },
 };
 
 export function deepClone<T>(obj: T): T {
@@ -155,6 +159,7 @@ export function getDefaultPersistentData(): PersistentData {
     monsterUsage: {},
     adCoinsDate: '',
     adCoinsWatched: 0,
+    xmasGifts: [],
   };
 }
 
@@ -232,6 +237,7 @@ export function migratePersistentData(data: any): PersistentData {
     monsterUsage: data.monsterUsage || {},
     adCoinsDate: data.adCoinsDate || '',
     adCoinsWatched: data.adCoinsWatched || 0,
+    xmasGifts: Array.isArray(data.xmasGifts) ? data.xmasGifts.filter((k: any) => typeof k === 'string').slice(-60) : [],
   };
 }
 

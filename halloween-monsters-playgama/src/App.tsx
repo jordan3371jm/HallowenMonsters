@@ -26,12 +26,16 @@ import {
 import { ScreenTransition } from './components/BattleAnimations';
 import BattleScreen, { type BattleFinish, type BattleRewards } from './battle/BattleScreen';
 import { createBattleState, cleanupAfterBattle, expForLevel, raiseToLevel, type BattleConfig, type BattleState, type Outcome, type TurnStats } from './battle/engine';
-import { buildEncounter, FINAL_WAVE, type EncounterKind } from './battle/encounters';
+import { buildEncounter, FINAL_WAVE, XMAS_EFFECTS_FROM_WAVE, type EncounterKind } from './battle/encounters';
 import { generateMap, MAP_STEPS, stepOf, stepsCompleted } from './map';
 import { GameSettings, defaultSettings, normalizeSettings } from './settings';
 import { playSfx, setMusic, setAudioSettings, setPlatformAudio, setPlatformPaused, unlockAudio } from './audio';
 import { TypeBadge } from './components/TypeIcons';
 import { setPerfActive } from './perf';
+import {
+  isChristmasActive, canOpenGiftToday, giftReward, giftDayOf, giftsOpenedThisEdition, daysToChristmas, dayKey,
+  FESTIVE_CANDY_MULT, FESTIVE_COIN_BONUS,
+} from './christmas';
 import { apText, applyAutoUpgrades, chooseLeadIndex, chooseNode, chooseStarter, planShop } from './autopilot';
 import {
   initializePlaygama,
@@ -568,6 +572,9 @@ export default function App() {
   const [boardOpen, setBoardOpen] = useState(false);
   const [boardEntries, setBoardEntries] = useState<LeaderboardEntry[] | null>(null);
   const [doubleAdWave, setDoubleAdWave] = useState(0);
+  // Evento stagionale Natale Stregato (1 dicembre - 6 gennaio): deciso all'avvio
+  const [christmas] = useState(() => isChristmasActive());
+  const [eventIcon, setEventIcon] = useState('🔮');
 
   // Salvataggio automatico della partita in corso (solo fuori dalle lotte: una
   // lotta interrotta si ripete dalla mappa). Si cancella a fine partita.
@@ -663,6 +670,44 @@ export default function App() {
   );
 
 
+  // Natale Stregato: fiocchi di neve (posizioni fisse per evitare sfarfallio)
+  const [snowflakes] = useState(() =>
+    Array.from({ length: 18 }, (_, i) => ({
+      left: (i * 5.6 + Math.random() * 4) % 100,
+      delay: -Math.random() * 14,
+      duration: 9 + Math.random() * 9,
+      size: 10 + Math.random() * 12,
+      glyph: i % 3 === 0 ? '❅' : '❄',
+    }))
+  );
+  const renderSnow = () => (christmas && settings.animations ? (
+    <div className="xmas-snow" aria-hidden="true">
+      {snowflakes.map((f, i) => (
+        <span key={i} className="xmas-flake" style={{ left: `${f.left}%`, fontSize: f.size, animationDelay: `${f.delay}s`, animationDuration: `${f.duration}s` }}>{f.glyph}</span>
+      ))}
+    </div>
+  ) : null);
+
+  /** Calendario dell'Avvento Maledetto: un regalo di monete al giorno durante l'evento. */
+  const openChristmasGift = () => {
+    const now = new Date();
+    const opened = persistentData.xmasGifts || [];
+    if (!canOpenGiftToday(opened, now)) return;
+    const reward = giftReward(now, giftsOpenedThisEdition(opened, now));
+    const day = giftDayOf(now);
+    setPersistentData(prev => ({
+      ...prev,
+      cursedCoins: prev.cursedCoins + reward,
+      xmasGifts: [...(prev.xmasGifts || []), dayKey(now)].slice(-60),
+    }));
+    playSfx('coin');
+    import('canvas-confetti').then(({ default: confetti }) => {
+      confetti({ particleCount: 90, spread: 80, origin: { y: 0.45 }, colors: ['#dc2626', '#16a34a', '#facc15', '#e0f2fe', '#f97316'] });
+    }).catch(() => {});
+    showToast(t(day === 'normal' ? 'xmas.gift_received' : `xmas.gift_${day}`, lang).replace('{reward}', String(reward)));
+    trackEvent('xmas_gift', { day, reward });
+  };
+
   const startNewGame = () => {
     clearSavedRun();
     // Seleziona 3 starter casuali dal pool
@@ -715,8 +760,8 @@ export default function App() {
     const current = gameStateRef.current;
     const wave = current.currentWave;
     const node = current.map[nodeId];
-    const enc = buildEncounter(nodeType, wave, node ? stepOf(node) : nodeId);
-    const newWeather = getRandomWeather();
+    const enc = buildEncounter(nodeType, wave, node ? stepOf(node) : nodeId, { christmas });
+    const newWeather = getRandomWeather(christmas && wave >= XMAS_EFFECTS_FROM_WAVE);
     const active = Math.max(0, current.team.findIndex(m => m.stats.hp > 0));
     const state = createBattleState({
       team: current.team, enemies: enc.enemies, active, weather: newWeather,
@@ -731,6 +776,11 @@ export default function App() {
     const ups = current.persistentData.upgrades;
     coins = Math.round(coins * (1 + 0.10 * getUpgradeLevel(ups, 'coin_magnet')) * ((current.persistentData.ownedProducts || []).includes('double_coins') ? 2 : 1));
     candies = Math.round(candies * (1 + 0.15 * getUpgradeLevel(ups, 'sweet_tooth')));
+    // Natale Stregato: i mostri addobbati portano più dolcetti e qualche moneta in più
+    if (enc.enemies.some(e => e.festive)) {
+      candies = Math.round(candies * FESTIVE_CANDY_MULT);
+      coins += FESTIVE_COIN_BONUS;
+    }
     battleKeyRef.current++;
     const battle: ActiveBattle = {
       key: battleKeyRef.current, nodeId, state, cfg: buildBattleConfig(current.persistentData.upgrades),
@@ -786,7 +836,98 @@ export default function App() {
     }
   };
 
+  /** Eventi della mappa durante il Natale Stregato. */
+  const christmasEvents = (): { icon: string; weight: number; run: () => string }[] => {
+    const addItem = (id: string, qty: number) => setGameState(prev => {
+      const items = deepClone(prev.items);
+      const item = items.find(i => i.id === id);
+      if (item) item.quantity += qty;
+      return { ...prev, items };
+    });
+    const healTeam = (amount: (m: Monster) => number, cure: boolean) => setGameState(prev => ({
+      ...prev,
+      team: prev.team.map(m => (m.stats.hp <= 0 ? m : {
+        ...m,
+        stats: { ...m.stats, hp: Math.min(m.stats.maxHp, m.stats.hp + amount(m)) },
+        ...(cure ? { status: [], statusTurns: {}, sleepTurns: undefined } : {}),
+      })),
+    }));
+    return [
+      { icon: '🧦', weight: 4, run: () => {
+        if (Math.random() < 0.75) {
+          setGameState(prev => ({ ...prev, candies: prev.candies + 40 }));
+          addItem('caramella_stregata', 2);
+          return `🧦 ${t('xmas.stocking_sweets', lang)}`;
+        }
+        setGameState(prev => ({ ...prev, candies: prev.candies + 10 }));
+        return `🪨 ${t('xmas.stocking_coal', lang)}`;
+      } },
+      { icon: '🎄', weight: 3, run: () => {
+        healTeam(m => Math.ceil(m.stats.maxHp * 0.5), true);
+        return `🎄 ${t('xmas.haunted_tree', lang)}`;
+      } },
+      { icon: '🎁', weight: 3, run: () => {
+        const gifts = ['super_pozione', 'bara_antica', 'cristallo_pp_totale', 'frammento_luna', 'lacrime_banshee', 'amuleto_maledetto'];
+        const id = gifts[Math.floor(Math.random() * gifts.length)];
+        addItem(id, 1);
+        return `🎁 ${t('xmas.gift_under_tree', lang).replace('{item}', tItem(id, lang))}`;
+      } },
+      { icon: '🔔', weight: 2, run: () => {
+        setGameState(prev => ({
+          ...prev,
+          candies: prev.candies + 20,
+          team: prev.team.map(m => ({ ...m, moves: m.moves.map(mv => ({ ...mv, pp: Math.min(mv.maxPp, mv.pp + 5) })) })),
+        }));
+        return `🔔 ${t('xmas.midnight_bells', lang)}`;
+      } },
+      { icon: '🦌', weight: 2, run: () => {
+        setGameState(prev => ({ ...prev, candies: prev.candies + 60 }));
+        return `🛷 ${t('xmas.ghost_sleigh', lang)}`;
+      } },
+      { icon: '☕', weight: 2, run: () => {
+        healTeam(() => 40, false);
+        return `☕ ${t('xmas.hot_chocolate', lang)}`;
+      } },
+      { icon: '👻', weight: 1, run: () => {
+        addItem('caramella_rara', 1);
+        return `👻 ${t('xmas.ghost_past', lang)}`;
+      } },
+      { icon: '⛄', weight: 2, run: () => {
+        setGameState(prev => ({
+          ...prev,
+          team: prev.team.map(m => (m.stats.hp <= 0 ? m : { ...m, stats: { ...m.stats, hp: Math.max(1, m.stats.hp - 12) } })),
+        }));
+        return `⛄ ${t('xmas.snowman', lang)}`;
+      } },
+      { icon: '😈', weight: 2, run: () => {
+        if (gameStateRef.current.candies >= 25) {
+          setGameState(prev => ({ ...prev, candies: Math.max(0, prev.candies - 25) }));
+          return `😈 ${t('xmas.krampus', lang)}`;
+        }
+        setGameState(prev => ({
+          ...prev,
+          team: prev.team.map(m => ({
+            ...m,
+            status: m.status.includes('maledetto') ? m.status : [...m.status, 'maledetto'] as StatusEffect[],
+          })),
+        }));
+        return `😈 ${t('xmas.krampus_curse', lang)}`;
+      } },
+    ];
+  };
+
   const handleRandomEvent = () => {
+    // Natale Stregato: due eventi su tre sono di festa
+    if (christmas && Math.random() < 0.66) {
+      const pool = christmasEvents();
+      let roll = Math.random() * pool.reduce((sum, e) => sum + e.weight, 0);
+      const ev = pool.find(e => (roll -= e.weight) < 0) ?? pool[0];
+      const msg = ev.run();
+      setEventIcon(ev.icon);
+      setGameState(prev => ({ ...prev, phase: 'event', battleLog: [msg] }));
+      return;
+    }
+    setEventIcon('🔮');
     const events = [
       // Eventi positivi - Ricompense
       { msg: `🎃 ${t('event.found_pumpkin', lang)}`, action: () => setGameState(prev => ({ ...prev, candies: prev.candies + 20 })) },
@@ -1421,6 +1562,38 @@ export default function App() {
     );
   };
 
+  const renderChristmasBanner = () => {
+    const now = new Date();
+    const opened = persistentData.xmasGifts || [];
+    const canOpen = canOpenGiftToday(opened, now);
+    const days = daysToChristmas(now);
+    const countdown = giftDayOf(now) === 'befana' ? t('xmas.befana_today', lang)
+      : days > 1 ? t('xmas.days_left', lang).replace('{n}', String(days))
+      : days === 1 ? t('xmas.one_day_left', lang)
+      : days === 0 ? t('xmas.today', lang)
+      : t('xmas.befana_soon', lang);
+    return (
+      <div className="mx-auto -mt-1 md:mt-0 mb-2 md:mb-5 [@media(max-height:760px)]:md:mb-3 w-72 md:w-96 flex items-center gap-2 rounded-2xl border-2 border-red-400/70 bg-gradient-to-r from-red-950/85 via-emerald-950/85 to-red-950/85 pl-3 pr-1 py-0.5 md:py-2 shadow-lg shadow-red-900/40 animate-fade-in" style={{ animationDelay: '1s' }}>
+        <div className="flex-1 min-w-0 text-left">
+          <p className="text-sm md:text-lg font-black text-red-200 leading-tight truncate" title={countdown}>🎄 {t('xmas.title', lang)}</p>
+          <p className="hidden md:block text-xs text-emerald-200/90 leading-tight truncate">{countdown}</p>
+          <p className="hidden md:block [@media(max-height:760px)]:md:hidden text-[11px] text-sky-200/80 leading-tight mt-0.5">{t('xmas.perks', lang)}</p>
+          <p className="hidden md:block [@media(max-height:760px)]:md:hidden text-[10px] text-red-200/70 leading-tight">{t('xmas.gift_count', lang).replace('{n}', String(giftsOpenedThisEdition(opened, now)))}</p>
+        </div>
+        <button
+          onClick={openChristmasGift}
+          disabled={!canOpen}
+          title={canOpen ? t('xmas.gift_open', lang) : t('xmas.gift_done', lang)}
+          className={`relative shrink-0 rounded-xl px-2.5 py-0.5 md:py-1.5 text-xs md:text-sm font-black border-2 leading-tight transition-all ${canOpen
+            ? 'bg-gradient-to-r from-red-600 to-red-700 border-yellow-300 text-white hover:scale-105 animate-node-pulse'
+            : 'bg-gray-800/70 border-gray-600 text-gray-400 cursor-default'}`}
+        >
+          {canOpen ? `🎁 ${t('xmas.gift_short', lang)}` : `✅ ${t('xmas.gift_tomorrow', lang)}`}
+        </button>
+      </div>
+    );
+  };
+
   const renderTitle = () => (
     <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden p-4">
       {/* Animated Background */}
@@ -1447,18 +1620,19 @@ export default function App() {
         <div className="absolute top-20 left-10 w-32 h-32 bg-purple-600/20 rounded-full blur-3xl animate-pulse-slow" />
         <div className="absolute bottom-20 right-10 w-40 h-40 bg-orange-600/20 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }} />
         <div className="absolute top-1/2 left-1/4 w-24 h-24 bg-green-600/10 rounded-full blur-2xl animate-pulse-slow" style={{ animationDelay: '4s' }} />
+        {renderSnow()}
       </div>
       
       {/* Main Content */}
       <div className="relative z-10 flex flex-col items-center w-full max-w-4xl">
         {/* Title Section */}
-        <div className="text-center mb-3 md:mb-6 animate-fade-in-down">
+        <div className="text-center mb-3 [@media(max-height:620px)]:mb-1.5 md:mb-6 animate-fade-in-down">
           {/* Floating Halloween Icons */}
-          <div className="relative mb-2 md:mb-4">
-            <div className="absolute -top-8 -left-12 text-4xl animate-float-slow">👻</div>
-            <div className="absolute -top-6 -right-12 text-4xl animate-float-slow" style={{ animationDelay: '1s' }}>🦇</div>
-            <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}>🕷️</div>
-            <div className="absolute -bottom-6 -right-8 text-3xl animate-float-slow" style={{ animationDelay: '3s' }}>💀</div>
+          <div className="relative mb-2 [@media(max-height:620px)]:mb-1 md:mb-4">
+            <div className="absolute -top-2 md:-top-8 -left-2 md:-left-12 text-3xl md:text-4xl animate-float-slow">👻</div>
+            <div className="absolute -top-1 md:-top-6 -right-2 md:-right-12 text-3xl md:text-4xl animate-float-slow" style={{ animationDelay: '1s' }}>🦇</div>
+            <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}>{christmas ? '⛄' : '🕷️'}</div>
+            <div className="absolute -bottom-6 -right-8 text-3xl animate-float-slow" style={{ animationDelay: '3s' }}>{christmas ? '🎄' : '💀'}</div>
 
             {/* Hero: artwork originali dei mostri */}
             <div className="flex items-end justify-center gap-1 md:gap-4">
@@ -1466,56 +1640,44 @@ export default function App() {
                 src={getMonsterIconPath('gattojella') || ''}
                 alt=""
                 draggable={false}
-                className="w-12 h-12 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(147,112,219,0.6)]"
+                className="w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(147,112,219,0.6)]"
                 style={{ animationDelay: '1s' }}
               />
               <img
                 src={getMonsterIconPath('sovranozucca') || ''}
                 alt=""
                 draggable={false}
-                className="w-24 h-24 md:w-52 md:h-52 [@media(max-height:760px)]:md:w-32 [@media(max-height:760px)]:md:h-32 object-contain animate-bounce-slow drop-shadow-[0_0_45px_rgba(255,140,0,0.65)]"
+                className="w-24 h-24 [@media(max-height:620px)]:w-14 [@media(max-height:620px)]:h-14 md:w-52 md:h-52 [@media(max-height:760px)]:md:w-32 [@media(max-height:760px)]:md:h-32 object-contain animate-bounce-slow drop-shadow-[0_0_45px_rgba(255,140,0,0.65)]"
               />
               <img
                 src={getMonsterIconPath('criofante') || ''}
                 alt=""
                 draggable={false}
-                className="w-12 h-12 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(135,206,235,0.6)]"
+                className="w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(135,206,235,0.6)]"
                 style={{ animationDelay: '2s' }}
               />
             </div>
           </div>
           
           {/* Title with enhanced glow */}
-          <h1 
-            className="text-4xl md:text-8xl [@media(max-height:760px)]:md:text-6xl font-black mb-1 md:mb-3 animate-title-glow"
-            style={{ 
-              textShadow: '0 0 30px #ff8c00, 0 0 60px #ff4500, 0 0 90px #ff6347',
-              background: 'linear-gradient(135deg, #ff8c00, #ff4500, #ff6347)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
+          {/* Logo: lettere colanti con contorno scuro e bagliore (contorno e ombra statici, anima solo la scala) */}
+          <h1 className="title-logo font-spooky text-5xl [@media(max-height:620px)]:text-4xl md:text-8xl [@media(max-height:760px)]:md:text-7xl leading-none mb-0 md:mb-1 animate-title-glow" data-text={t('title.halloween', lang)}>
             {t('title.halloween', lang)}
           </h1>
-          <h2 
-            className="text-2xl md:text-6xl [@media(max-height:760px)]:md:text-4xl font-bold mb-2 md:mb-4 animate-title-glow"
-            style={{ 
-              textShadow: '0 0 20px #9370db, 0 0 40px #8a2be2',
-              animationDelay: '0.5s',
-            }}
-          >
-            <span className="text-purple-300">{t('title.monsters', lang)}</span>
+          <h2 className="title-sub text-2xl [@media(max-height:620px)]:text-xl md:text-5xl [@media(max-height:760px)]:md:text-4xl leading-none mb-2 md:mb-4 tracking-[0.25em] uppercase">
+            {t('title.monsters', lang)}
           </h2>
-          <p className="text-green-400 text-sm md:text-xl mb-3 md:mb-6 [@media(max-height:760px)]:md:mb-3 italic animate-fade-in" style={{ animationDelay: '1s' }}>
-            {t('title.subtitle', lang)}
-          </p>
+          {christmas ? renderChristmasBanner() : (
+            <p className="text-green-400 text-sm md:text-xl mb-3 md:mb-6 [@media(max-height:760px)]:md:mb-3 italic animate-fade-in" style={{ animationDelay: '1s' }}>
+              {t('title.subtitle', lang)}
+            </p>
+          )}
         </div>
 
         {savedRun && (
           <button
             onClick={resumeRun}
-            className="relative w-72 md:w-80 px-6 py-3 mb-3 text-lg md:text-2xl font-black text-white rounded-2xl shadow-2xl bg-gradient-to-r from-green-600 to-emerald-700 border-4 border-green-300 animate-fade-in-up"
+            className="relative w-72 max-w-full md:w-80 px-6 py-3 mb-3 text-lg md:text-2xl font-black text-white rounded-2xl shadow-2xl bg-gradient-to-r from-green-600 to-emerald-700 border-4 border-green-300 animate-fade-in-up"
           >
             ▶️ {t('title.continue_run', lang)} · {t('map.wave', lang)} {savedRun.state.currentWave}
           </button>
@@ -1524,7 +1686,7 @@ export default function App() {
         {/* Start Button - Enhanced */}
         <button
           onClick={startNewGame}
-          className="group relative w-72 md:w-80 px-8 py-4 md:py-5 [@media(max-height:760px)]:md:py-3 mb-3 text-2xl md:text-3xl font-black text-white rounded-2xl shadow-2xl transition-all duration-300 hover:scale-110 animate-fade-in-up overflow-hidden"
+          className="group relative w-72 max-w-full md:w-80 px-8 py-4 [@media(max-height:620px)]:py-2 [@media(max-height:620px)]:mb-2 md:py-5 [@media(max-height:760px)]:md:py-3 mb-3 text-2xl md:text-3xl font-black text-white rounded-2xl shadow-2xl transition-all duration-300 hover:scale-110 animate-fade-in-up overflow-hidden"
           style={{ animationDelay: '1.2s' }}
         >
           {/* Button background with gradient */}
@@ -1549,7 +1711,7 @@ export default function App() {
             <button
               onClick={watchAdForCoins}
               disabled={adCoinsLeft <= 0}
-              className="group relative w-72 md:w-80 mb-4 px-4 py-2.5 rounded-2xl font-black text-white shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 overflow-hidden animate-fade-in-up"
+              className="group relative w-72 max-w-full md:w-80 mb-4 [@media(max-height:620px)]:mb-2 px-4 py-2.5 [@media(max-height:620px)]:py-1.5 rounded-2xl font-black text-white shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 overflow-hidden animate-fade-in-up"
               style={{ animationDelay: '1.3s' }}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-yellow-600 via-amber-500 to-yellow-600 group-hover:from-yellow-500 group-hover:via-amber-400 group-hover:to-yellow-500 transition-all duration-300" />
@@ -1569,7 +1731,7 @@ export default function App() {
         })()}
 
         {/* Menu Buttons Grid */}
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3 w-full max-w-4xl mb-4 animate-fade-in-up" style={{ animationDelay: '1.4s' }}>
+        <div className="flex flex-wrap justify-center gap-2 md:gap-3 w-full max-w-4xl mb-4 animate-fade-in-up" style={{ animationDelay: '1.4s' }}>
           {([
             {
               key: 'meta_shop',
@@ -1653,13 +1815,13 @@ export default function App() {
             <button
               key={btn.key}
               onClick={btn.onClick}
-              className="group relative px-1.5 py-2 md:px-3 md:py-3 min-h-[64px] text-base md:text-lg font-bold text-white rounded-xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 overflow-hidden touch-manipulation"
+              className="group relative basis-[calc((100%-1rem)/3)] md:basis-[calc((100%-3.75rem)/6)] grow-0 shrink-0 px-1.5 py-2 [@media(max-height:620px)]:py-1 md:px-3 md:py-3 min-h-[64px] [@media(max-height:620px)]:min-h-[50px] text-base md:text-lg font-bold text-white rounded-xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 overflow-hidden touch-manipulation"
             >
               <div className={`absolute inset-0 bg-gradient-to-br ${btn.gradient} transition-all`} />
               <div className={`absolute inset-0 rounded-xl border-2 ${btn.border} transition-all`} style={{ boxShadow: `0 0 20px ${btn.glow}` }} />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
               <span className="relative z-10 flex flex-col items-center justify-center gap-1.5">
-                <span className="flex items-center justify-center w-9 h-9 md:w-11 md:h-11 rounded-full bg-black/30 border border-white/20 shadow-inner">
+                <span className="flex items-center justify-center w-9 h-9 [@media(max-height:620px)]:w-7 [@media(max-height:620px)]:h-7 md:w-11 md:h-11 rounded-full bg-black/30 border border-white/20 shadow-inner">
                   {btn.icon}
                 </span>
                 <span className="text-[11px] md:text-sm leading-tight">{btn.label}</span>
@@ -1743,7 +1905,7 @@ export default function App() {
     const activeBonuses = persistentData.upgrades.filter(u => u.purchased || (u.currentLevel || 0) > 0);
 
     return (
-      <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-gradient-to-b from-purple-950 via-gray-900 to-black p-4">
+      <div className={`relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-gradient-to-b from-purple-950 via-gray-900 to-black p-4 ${settings.autopilot ? 'pt-16' : ''}`}>
         {/* Particelle fluttuanti */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {particles.map((particle, i) => (
@@ -1838,11 +2000,16 @@ export default function App() {
     const nodeStyle: Record<MapNodeType, { emoji: string; ring: string; bg: string; text: string; glow: string }> = {
       wild:       { emoji: '👻', ring: 'border-violet-400',  bg: 'from-violet-600 to-purple-900',  text: 'text-violet-300', glow: 'rgba(167,139,250,0.55)' },
       trainer:    { emoji: '🧙', ring: 'border-sky-400',     bg: 'from-sky-600 to-blue-900',       text: 'text-sky-300',    glow: 'rgba(56,189,248,0.55)' },
-      shop:       { emoji: '🏪', ring: 'border-emerald-400', bg: 'from-emerald-600 to-green-900',  text: 'text-emerald-300',glow: 'rgba(52,211,153,0.55)' },
+      shop:       { emoji: '⚗️', ring: 'border-emerald-400', bg: 'from-emerald-600 to-green-900',  text: 'text-emerald-300',glow: 'rgba(52,211,153,0.55)' },
       event:      { emoji: '❓', ring: 'border-fuchsia-400', bg: 'from-fuchsia-600 to-purple-900', text: 'text-fuchsia-300',glow: 'rgba(232,121,249,0.55)' },
       gym_leader: { emoji: '⚔️', ring: 'border-amber-400',   bg: 'from-orange-600 to-red-900',     text: 'text-amber-300',  glow: 'rgba(251,146,60,0.7)' },
       rest:       { emoji: '🔥', ring: 'border-rose-400',    bg: 'from-rose-600 to-orange-900',    text: 'text-rose-300',   glow: 'rgba(251,113,133,0.6)' },
     };
+    // Natale Stregato: gli eventi diventano pacchi regalo, il negozio ha un alberello
+    if (christmas) {
+      nodeStyle.event = { ...nodeStyle.event, emoji: '🎁', ring: 'border-red-400', bg: 'from-red-600 to-emerald-900', glow: 'rgba(248,113,113,0.6)' };
+      nodeStyle.shop = { ...nodeStyle.shop, emoji: '🎄' };
+    }
 
     const hpColor = (hp: number, maxHp: number) => {
       const r = maxHp > 0 ? hp / maxHp : 0;
@@ -1868,13 +2035,13 @@ export default function App() {
           {/* Medaglione del nodo */}
           <span
             className={`relative flex items-center justify-center rounded-full border-2 transition-all duration-300 ${
-              isGym ? 'w-14 h-14 md:w-[72px] md:h-[72px] text-2xl md:text-3xl' : 'w-12 h-12 md:w-16 md:h-16 text-xl md:text-2xl'
+              isGym ? 'w-12 h-12 min-[340px]:w-14 min-[340px]:h-14 md:w-[72px] md:h-[72px] text-xl min-[340px]:text-2xl md:text-3xl' : 'w-10 h-10 min-[340px]:w-12 min-[340px]:h-12 md:w-16 md:h-16 text-lg min-[340px]:text-xl md:text-2xl'
             } ${
               node.completed
                 ? 'border-green-500/60 bg-gradient-to-b from-gray-700 to-gray-900 opacity-70'
                 : isAccessible
                 ? `${st.ring} bg-gradient-to-b ${st.bg} animate-node-pulse group-hover:scale-110 group-active:scale-95`
-                : 'border-gray-700 bg-gradient-to-b from-gray-800 to-gray-950 opacity-40 grayscale'
+                : `${st.ring} bg-gradient-to-b ${st.bg} opacity-45 saturate-[.35]`
             }`}
             style={!node.completed && isAccessible ? { boxShadow: `0 0 18px ${st.glow}` } : undefined}
           >
@@ -1886,7 +2053,7 @@ export default function App() {
               <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-orange-400 text-xs animate-bounce" aria-hidden="true">📍</span>
             )}
           </span>
-          <span className={`text-[10px] md:text-xs font-bold leading-none ${node.completed ? 'text-green-400/80' : isAccessible ? st.text : 'text-gray-600'}`}>
+          <span className={`text-[9px] min-[340px]:text-[10px] md:text-xs font-bold leading-none ${node.completed ? 'text-green-400/80' : isAccessible ? st.text : 'text-gray-400/70'}`}>
             {t(`map.${node.type}`, lang)}
           </span>
         </button>
@@ -1919,14 +2086,15 @@ export default function App() {
           ))}
           <div className="absolute top-1/3 -left-10 w-40 h-40 bg-purple-600/15 rounded-full blur-3xl animate-pulse-slow" />
           <div className="absolute bottom-10 -right-10 w-48 h-48 bg-orange-600/10 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }} />
+          {renderSnow()}
         </div>
 
         {/* Con l'autopilota attivo lascia posto al suo riquadro in alto */}
-        <div className={`relative z-10 max-w-4xl mx-auto p-3 md:p-6 ${settings.autopilot ? 'pt-20 md:pt-20' : ''}`}>
+        <div className={`relative z-10 max-w-4xl lg:max-w-6xl mx-auto p-3 md:p-6 lg:pt-4 ${settings.autopilot ? 'pt-20 md:pt-20 lg:pt-20' : ''}`}>
           {/* Header ondata */}
-          <div className="text-center mb-4 md:mb-6 animate-fade-in-down">
+          <div className="text-center mb-4 md:mb-6 lg:mb-3 animate-fade-in-down">
             <h2
-              className="text-4xl md:text-6xl font-black tracking-wide"
+              className="text-4xl md:text-6xl lg:text-5xl font-black tracking-wide"
               style={{
                 background: 'linear-gradient(135deg, #fb923c, #f97316, #c026d3)',
                 WebkitBackgroundClip: 'text',
@@ -1938,6 +2106,7 @@ export default function App() {
               {t('map.wave', lang)} {gameState.currentWave}{gameState.currentWave <= FINAL_WAVE ? ` / ${FINAL_WAVE}` : ''}
             </h2>
             {gameState.currentWave === FINAL_WAVE && <p className="text-yellow-300 font-black text-sm">👑 {t('map.final_boss', lang)}</p>}
+            {christmas && <p className="text-red-300 font-black text-xs md:text-sm">🎄 {t('xmas.title', lang)} · ❄️ {t('weather.notte_gelida', lang)}</p>}
             {gameState.currentWave > FINAL_WAVE && <p className="text-purple-300 font-black text-sm">♾️ {t('map.endless', lang)}</p>}
             {/* Progresso nodi della wave */}
             <div className="max-w-md mx-auto mt-2 md:mt-3">
@@ -1954,7 +2123,7 @@ export default function App() {
           </div>
 
           {/* Risorse: dolcetti e medaglie */}
-          <div className="flex justify-center gap-2 md:gap-3 mb-4 md:mb-5 animate-fade-in">
+          <div className="flex justify-center gap-2 md:gap-3 mb-4 md:mb-5 lg:mb-4 animate-fade-in">
             <span className="inline-flex items-center gap-1.5 px-3 md:px-4 py-1.5 rounded-full bg-amber-950/70 border border-amber-500/50 text-amber-300 font-bold text-sm md:text-base shadow-lg shadow-amber-900/40">
               🍬 {gameState.candies} <span className="hidden md:inline font-normal text-amber-200/80 text-xs">{t('map.candies', lang)}</span>
             </span>
@@ -1963,8 +2132,10 @@ export default function App() {
             </span>
           </div>
 
+          {/* Su schermi larghi: percorso a sinistra, squadra e borsa a destra (tutto visibile senza scorrere) */}
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5 lg:items-start">
           {/* Squadra */}
-          <div className="bg-black/65 rounded-2xl p-3 md:p-4 mb-4 md:mb-5 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up">
+          <div className="bg-black/65 rounded-2xl p-3 md:p-4 mb-4 md:mb-5 lg:mb-0 lg:col-start-2 lg:row-start-1 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up">
             <div className="flex justify-between items-center mb-2">
               <span className="text-xs md:text-sm text-purple-300 font-black tracking-widest uppercase">🧟 {t('map.team', lang)}</span>
               <button
@@ -2024,7 +2195,7 @@ export default function App() {
           </div>
 
           {/* Percorso della wave */}
-          <div className="bg-black/65 rounded-2xl p-4 md:p-6 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
+          <div className="map-board rounded-2xl p-2 min-[340px]:p-4 md:p-6 lg:col-start-1 lg:row-start-1 lg:row-span-3 border border-purple-600/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
             <h3 className="text-base md:text-xl font-black text-center mb-4 md:mb-6 tracking-wide">
               <span
                 style={{
@@ -2044,7 +2215,7 @@ export default function App() {
                   {band === 1 && (
                     // Connettore verticale a destra tra le due righe
                     <div className="flex justify-end pr-6 md:pr-8">
-                      <div className={`w-0.5 md:w-1 h-4 md:h-6 rounded-full ${stepDone(4) ? 'bg-green-500/60' : 'bg-purple-800/40'}`} />
+                      <div className={`w-0.5 md:w-1 h-4 md:h-6 rounded-full ${stepDone(4) ? 'bg-green-500/60' : 'bg-purple-500/35'}`} />
                     </div>
                   )}
                   <div className="flex items-center">
@@ -2054,7 +2225,7 @@ export default function App() {
                           {columns[st].map(node => renderNode(node, band))}
                         </div>
                         {i < steps.length - 1 && (
-                          <div className={`flex-1 h-0.5 md:h-1 mx-0.5 rounded-full ${stepDone(st) && stepDone(steps[i + 1]) ? 'bg-green-500/60' : stepDone(band === 0 ? st : steps[i + 1]) ? 'bg-gradient-to-r from-green-500/50 to-purple-800/40' : 'bg-purple-800/40'}`} />
+                          <div className={`flex-1 h-0.5 md:h-1 mx-0.5 rounded-full ${stepDone(st) && stepDone(steps[i + 1]) ? 'bg-green-500/60' : stepDone(band === 0 ? st : steps[i + 1]) ? 'bg-gradient-to-r from-green-500/50 to-purple-500/35' : 'bg-purple-500/35'}`} />
                         )}
                       </div>
                     ))}
@@ -2067,7 +2238,7 @@ export default function App() {
 
           {/* Inventario */}
           {gameState.items.some(i => i.quantity > 0) && (
-            <div className="bg-black/65 rounded-2xl p-3 md:p-4 mt-4 md:mt-5 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
+            <div className="bg-black/65 rounded-2xl p-3 md:p-4 mt-4 md:mt-5 lg:mt-0 lg:col-start-2 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
               <h4 className="text-xs md:text-sm font-black text-purple-300 mb-2 tracking-widest uppercase">🎒 {t('map.inventory', lang)}</h4>
               <div className="flex flex-wrap gap-1.5 md:gap-2">
                 {gameState.items.filter(i => i.quantity > 0).map(item => (
@@ -2080,7 +2251,7 @@ export default function App() {
           )}
 
           {/* Cura squadra */}
-          <div className="mt-4 md:mt-6 text-center animate-fade-in-up" style={{ animationDelay: '0.35s' }}>
+          <div className="mt-4 md:mt-6 lg:mt-0 lg:col-start-2 text-center animate-fade-in-up" style={{ animationDelay: '0.35s' }}>
             <button
               onClick={healTeam}
               disabled={gameState.healsUsed >= 2}
@@ -2089,6 +2260,7 @@ export default function App() {
               <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
               <span className="relative">💚 {t('map.heal', lang)} <span className="text-green-200/80">({gameState.healsUsed}/2)</span></span>
             </button>
+          </div>
           </div>
         </div>
       </div>
@@ -2131,66 +2303,106 @@ export default function App() {
     );
   };
 
-  const renderShop = () => (
-    <div className="min-h-screen bg-gradient-to-b from-purple-950 via-gray-900 to-black p-3 md:p-4">
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-black/60 rounded-xl p-4 md:p-6 border border-orange-800">
-          <h2 className="text-2xl md:text-3xl font-bold text-orange-400 mb-2 text-center">{t('shop.title', lang)}</h2>
-          <p className="text-yellow-400 text-center mb-4 md:mb-6 text-sm md:text-base">{t('map.candies', lang)}: {gameState.candies}</p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3">
-            {shopPrices.map(item => {
-              const inventoryItem = gameState.items.find(entry => entry.id === item.id);
-              const potionItem = inventoryItem?.category === 'potion';
-              const capacity = potionItem ? getItemStackCapacity(item.id, persistentData.upgrades) : Infinity;
-              const full = potionItem && (inventoryItem?.quantity || 0) >= capacity;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => buyItem(item.id, item.cost)}
-                  disabled={gameState.candies < item.cost || full}
-                  className="p-2 md:p-3 rounded-lg bg-purple-900/50 border border-purple-700 hover:bg-purple-800/50 disabled:opacity-40 transition-all text-left"
-                >
-                  <p className="text-white font-bold text-xs md:text-sm">{tItem(item.id, lang)}</p>
-                  <p className="text-xs text-gray-400">{tItemDesc(item.id, lang)}</p>
-                  {potionItem && <p className="text-xs text-gray-400">{t('shop.stock', lang)}: {inventoryItem?.quantity || 0}/{capacity}</p>}
-                  <p className="text-yellow-400 text-xs md:text-sm mt-1">🍬 {item.cost}</p>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-4 md:mt-6 text-center">
-            <button onClick={() => returnToMap()} className="px-4 md:px-6 py-2 md:py-3 bg-orange-700 text-white rounded-lg hover:bg-orange-600 font-bold text-sm md:text-base">
-              {t('battle.return_map', lang)}
+  const renderShop = () => {
+    // Negozio della strega: strumenti divisi per categoria, icona grande e prezzo ben visibile
+    const groups: { cat: ItemType['category']; key: string; accent: string }[] = [
+      { cat: 'potion', key: 'shop.cat_potion', accent: 'text-rose-300' },
+      { cat: 'capture', key: 'shop.cat_capture', accent: 'text-amber-300' },
+      { cat: 'tool', key: 'shop.cat_tool', accent: 'text-sky-300' },
+    ];
+    const catOf = (id: string) => defaultItems.find(i => i.id === id)?.category ?? 'tool';
+    return (
+      <div className={`min-h-screen relative overflow-hidden bg-gradient-to-b from-[#1d0b2e] via-[#0f0618] to-black p-3 md:p-5 ${settings.autopilot ? 'pt-16 md:pt-16' : ''}`}>
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-[520px] h-[260px] bg-emerald-500/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 -left-20 w-72 h-72 bg-orange-600/10 rounded-full blur-3xl" />
+        </div>
+        <div className="relative max-w-3xl mx-auto">
+          {/* Intestazione fissa: titolo, dolcetti, ritorno alla mappa */}
+          <div className={`sticky ${settings.autopilot ? 'top-14' : 'top-0'} z-20 -mx-3 md:mx-0 px-3 md:px-4 py-2.5 mb-3 md:mb-4 md:rounded-2xl bg-[#140821]/95 border-b md:border border-emerald-500/40 shadow-lg shadow-black/40 flex items-center gap-3`}>
+            <h2 className="flex-1 text-xl md:text-3xl text-emerald-300 leading-tight" style={{ textShadow: '0 2px 0 #052e1c, 0 0 14px rgba(52,211,153,.45)' }}>{t('shop.title', lang)}</h2>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/80 border border-amber-400/60 text-amber-200 font-black text-sm md:text-base">🍬 {gameState.candies}</span>
+            <button onClick={() => { playSfx('ui_back'); returnToMap(); }} className="px-3 md:px-4 py-2 min-h-[40px] rounded-xl bg-gradient-to-b from-orange-500 to-orange-700 border-2 border-orange-300 text-white text-sm md:text-base shadow-md">
+              🗺️ <span className="hidden sm:inline">{t('battle.return_map', lang)}</span>
             </button>
           </div>
+
+          {groups.map(group => {
+            const list = shopPrices.filter(p => catOf(p.id) === group.cat);
+            if (!list.length) return null;
+            return (
+              <section key={group.cat} className="mb-4 md:mb-5">
+                <h3 className={`text-sm md:text-base tracking-widest uppercase mb-2 px-1 ${group.accent}`}>{t(group.key, lang)}</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3">
+                  {list.map(item => {
+                    const inventoryItem = gameState.items.find(entry => entry.id === item.id);
+                    const base = defaultItems.find(entry => entry.id === item.id);
+                    const owned = inventoryItem?.quantity || 0;
+                    const potionItem = inventoryItem?.category === 'potion';
+                    const capacity = potionItem ? getItemStackCapacity(item.id, persistentData.upgrades) : Infinity;
+                    const full = potionItem && owned >= capacity;
+                    const affordable = gameState.candies >= item.cost;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => buyItem(item.id, item.cost)}
+                        disabled={!affordable || full}
+                        className="group flex items-center gap-3 p-2.5 md:p-3 rounded-2xl text-left border-2 transition-all bg-gradient-to-br from-purple-900/60 to-[#140a22] border-purple-600/50 hover:border-emerald-400/80 hover:-translate-y-0.5 active:translate-y-0 disabled:hover:translate-y-0 disabled:opacity-50 disabled:hover:border-purple-600/50 shadow-md shadow-black/30"
+                      >
+                        <span className="shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center text-2xl md:text-3xl group-hover:scale-110 transition-transform">
+                          <span className="emoji">{base?.emoji ?? '❔'}</span>
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-display text-white text-sm md:text-base leading-tight">{tItem(item.id, lang)}</span>
+                          <span className="block font-body text-[11px] md:text-xs text-purple-200/75 leading-snug">{tItemDesc(item.id, lang)}</span>
+                          <span className="block font-body text-[11px] text-gray-400 mt-0.5">
+                            {t('shop.owned', lang)}: <b className="text-gray-200">{owned}</b>{potionItem ? ` / ${capacity}` : ''}
+                          </span>
+                        </span>
+                        <span className={`shrink-0 self-center px-2.5 py-1 rounded-full font-black text-xs md:text-sm border ${full ? 'bg-gray-800 border-gray-600 text-gray-400' : affordable ? 'bg-amber-500/20 border-amber-400/70 text-amber-200' : 'bg-red-950/60 border-red-700/60 text-red-300'}`}>
+                          {full ? 'MAX' : `🍬 ${item.cost}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderEvent = () => {
     const isRest = gameState.map[gameState.currentNode]?.type === 'rest';
-    const lines = gameState.battleLog?.length ? gameState.battleLog : [''];
+    const raw = gameState.battleLog?.length ? gameState.battleLog : [''];
+    // L'emoji iniziale del messaggio va nel medaglione (non ripetuta nel testo)
+    const lead = raw[0].match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+    const icon = lead ? lead[1] : isRest ? '🔥' : eventIcon;
+    const lines = lead ? [raw[0].slice(lead[0].length), ...raw.slice(1)] : raw;
     return (
-      <div className="min-h-screen bg-gradient-to-b from-purple-950 via-gray-900 to-black p-3 md:p-4 flex items-center justify-center">
-        <div className="bg-black/60 rounded-2xl p-6 md:p-8 border-2 border-purple-700 max-w-md w-full text-center shadow-2xl shadow-purple-900/50 animate-fade-in-up">
-          <div className="text-6xl md:text-7xl mb-4 animate-bounce-slow">{isRest ? '🔥' : '🔮'}</div>
+      <div className={`event-scene ${isRest ? 'event-rest' : 'event-mystic'} min-h-screen relative overflow-hidden p-3 md:p-4 ${settings.autopilot ? 'pt-16 md:pt-16' : ''} flex items-center justify-center`}>
+        {renderSnow()}
+        <div className="event-card relative max-w-md w-full text-center rounded-3xl px-5 pt-14 pb-6 md:px-8 md:pb-8 animate-fade-in-up">
+          {/* Medaglione con l'icona dell'evento, a cavallo del bordo */}
+          <div className="event-medal absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center text-5xl md:text-6xl">
+            <span className="emoji animate-bounce-slow">{icon}</span>
+          </div>
           {lines.map((line, i) => (
-            <p key={i} className={`${i === 0 ? 'text-lg md:text-xl text-purple-100 font-bold' : 'text-sm md:text-base text-purple-300'} mb-3 px-2`}>{line}</p>
+            <p key={i} className={`${i === 0 ? (line.length <= 60 ? 'font-display text-xl md:text-2xl' : 'font-extrabold text-lg md:text-xl') + ' text-white leading-snug' : 'text-sm md:text-base text-purple-100/85'} mb-3 px-1`}>{line}</p>
           ))}
           {isRest && (
             <div className="flex flex-wrap justify-center gap-2 my-4">
               {gameState.team.map((m, i) => (
-                <div key={i} className="flex flex-col items-center bg-purple-900/40 rounded-xl px-2 py-1 border border-purple-700/50">
+                <div key={i} className="flex flex-col items-center bg-black/35 rounded-xl px-2 py-1 border border-orange-400/30">
                   <MonsterIcon monsterId={m.id} emoji={m.emoji} size="sm" />
                   <span className="text-[11px] text-green-300 font-bold">{m.stats.hp}/{m.stats.maxHp}</span>
                 </div>
               ))}
             </div>
           )}
-          <button onClick={() => { playSfx('ui_click'); returnToMap(); }} className="mt-2 px-6 py-3 min-h-[48px] bg-gradient-to-b from-orange-500 to-orange-700 text-white rounded-xl font-black text-base border-2 border-orange-300 shadow-lg">
+          <button onClick={() => { playSfx('ui_click'); returnToMap(); }} className="mt-2 px-8 py-3 min-h-[48px] bg-gradient-to-b from-orange-500 to-orange-700 text-white rounded-2xl text-lg border-2 border-orange-300 shadow-lg shadow-orange-900/50 hover:scale-105 active:scale-95 transition-transform">
             {t('event.continue', lang)} ➜
           </button>
         </div>
@@ -2399,16 +2611,33 @@ export default function App() {
     const amuletReady = hasUpgrade(persistentData.upgrades, 'gravedigger_amulet') && !amuletReviveUsed && hasFainted;
     const adReviveReady = hasFainted && (gameState.revivesUsed || 0) < 1 && isRewardedAvailable();
     return (
-      <div className="min-h-screen bg-gradient-to-b from-red-950 via-black to-purple-950 p-3 md:p-4 flex items-center justify-center">
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_50%_35%,#4a0a14_0%,#14040a_55%,#000_100%)] p-3 md:p-4 flex items-center justify-center">
         <div className="text-center px-4 max-w-md w-full animate-fade-in-up">
-          <div className="text-7xl md:text-8xl mb-4 animate-float-slow">💀</div>
-          <h2 className="text-4xl md:text-5xl font-black text-red-400 mb-4" style={{ textShadow: '0 0 20px #ef4444' }}>
+          <div className="text-7xl md:text-8xl mb-2 animate-float-slow drop-shadow-[0_0_25px_rgba(239,68,68,0.6)]">💀</div>
+          <h2 className="font-spooky text-5xl md:text-7xl text-red-500 mb-4 leading-none" style={{ textShadow: '0 4px 0 #3b0707, 0 0 24px rgba(239,68,68,.6)' }}>
             {t('gameover.title', lang)}
           </h2>
-          <div className="bg-black/50 rounded-2xl border border-red-800/60 p-4 mb-6 space-y-1">
-            <p className="text-gray-300 text-sm md:text-base">{t('gameover.run_ended', lang)} <b className="text-white">{gameState.currentWave}</b></p>
-            <p className="text-purple-300 text-sm md:text-base">{t('gameover.medals', lang)} {gameState.medals.length} 🏅</p>
-            <p className="text-yellow-400 text-sm md:text-base">{t('gameover.candies', lang)} {gameState.candies} 🍬</p>
+          {/* La squadra caduta */}
+          <div className="flex justify-center gap-1.5 mb-4 flex-wrap">
+            {gameState.team.map((m, i) => (
+              <div key={i} className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-black/40 border border-red-900/60 flex items-center justify-center grayscale opacity-70">
+                <MonsterIcon monsterId={m.id} emoji={m.emoji} size="sm" />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2 mb-6">
+            <div className="rounded-2xl bg-black/50 border border-red-800/60 py-2.5 px-1">
+              <p className="font-display text-2xl md:text-3xl text-white leading-none">{gameState.currentWave}</p>
+              <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.wave', lang)}</p>
+            </div>
+            <div className="rounded-2xl bg-black/50 border border-indigo-700/60 py-2.5 px-1">
+              <p className="font-display text-2xl md:text-3xl text-indigo-200 leading-none">🏅 {gameState.medals.length}</p>
+              <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.medals', lang)}</p>
+            </div>
+            <div className="rounded-2xl bg-black/50 border border-amber-700/60 py-2.5 px-1">
+              <p className="font-display text-2xl md:text-3xl text-amber-200 leading-none">🍬 {gameState.candies}</p>
+              <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.candies', lang)}</p>
+            </div>
           </div>
           <div className="flex flex-col gap-3 items-stretch">
             {amuletReady && (
@@ -2469,23 +2698,25 @@ export default function App() {
                   role="tab"
                   aria-selected={challengeTab === period}
                   onClick={() => setChallengeTab(period)}
-                  className={`px-2 py-3 min-h-[44px] rounded-lg border font-bold text-sm md:text-base transition-colors ${
+                  className={`relative min-w-0 px-1 sm:px-2 py-3 min-h-[44px] rounded-lg border font-bold text-xs min-[360px]:text-sm md:text-base leading-tight [overflow-wrap:anywhere] transition-colors ${
                     challengeTab === period
                       ? 'bg-blue-700 border-blue-400 text-white'
                       : 'bg-gray-900 border-gray-700 text-gray-300 hover:bg-gray-800'
                   }`}
                 >
                   {t(`objectives.tab_${period}`, lang)}
-                  {objectives.length > 0 && (
-                    <span className="ml-1 text-xs">
-                      ({(period === 'daily'
-                        ? persistentData.dailyObjectives
-                        : period === 'weekly'
-                          ? persistentData.weeklyObjectives
-                          : persistentData.monthlyObjectives
-                      ).filter(objective => objective.completed && !objective.claimed).length})
-                    </span>
-                  )}
+                  {(() => {
+                    // Pallino rosso con le ricompense da riscuotere (solo se ce ne sono)
+                    const ready = (period === 'daily'
+                      ? persistentData.dailyObjectives
+                      : period === 'weekly'
+                        ? persistentData.weeklyObjectives
+                        : persistentData.monthlyObjectives
+                    ).filter(objective => objective.completed && !objective.claimed).length;
+                    return ready > 0 ? (
+                      <span className="absolute -top-2 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-red-600 border-2 border-red-200 text-white text-[11px] leading-4 shadow">{ready}</span>
+                    ) : null;
+                  })()}
                 </button>
               ))}
             </div>

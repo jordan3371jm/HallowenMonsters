@@ -80,45 +80,52 @@ export default function MetaShop({ persistentData, lang, onPurchase, onBack, onW
                     const isMaxLevel = upgrade.maxLevel && upgrade.currentLevel && upgrade.currentLevel >= upgrade.maxLevel;
                     const isPurchased = !upgrade.maxLevel && upgrade.purchased;
                     
+                    const done = Boolean(isMaxLevel || isPurchased);
+                    const level = upgrade.currentLevel || 0;
+                    const name = upgradeTranslations[lang]?.[upgrade.id]?.name || upgradeTranslations.en?.[upgrade.id]?.name || upgrade.id.replace(/_/g, ' ');
+                    const desc = upgradeTranslations[lang]?.[upgrade.id]?.description || upgradeTranslations.en?.[upgrade.id]?.description || upgrade.id.replace(/_/g, ' ');
                     return (
                       <button
                         key={upgrade.id}
                         onClick={() => canBuy && onPurchase(upgrade.id)}
                         disabled={!canBuy}
-                        className={`p-3 rounded-lg text-left transition-all border-2 ${
-                          isMaxLevel || isPurchased
-                            ? 'bg-green-900/30 border-green-600 opacity-70'
+                        className={`relative flex gap-3 p-3 rounded-2xl text-left transition-all border-2 shadow-md shadow-black/30 ${
+                          done
+                            ? 'bg-gradient-to-br from-emerald-900/50 to-[#0b1a12] border-emerald-500/70'
                             : canBuy
-                            ? 'bg-purple-900/50 border-purple-600 hover:bg-purple-800/50 hover:scale-105'
-                            : 'bg-gray-900/50 border-gray-700 opacity-50 cursor-not-allowed'
+                            ? 'bg-gradient-to-br from-purple-800/60 to-[#160a26] border-amber-400/80 hover:-translate-y-0.5 hover:shadow-amber-500/20 hover:shadow-lg'
+                            : !requiresMet
+                            ? 'bg-[#110a1a] border-gray-700/70 opacity-60 cursor-not-allowed'
+                            : 'bg-gradient-to-br from-purple-950/70 to-[#100818] border-purple-800/70 cursor-not-allowed'
                         }`}
                       >
-                        <div className="flex justify-between items-start mb-2">
-                          <span className="text-2xl emoji">{upgrade.emoji}</span>
-                          {isMaxLevel ? (
-                            <span className="text-green-400 text-xs font-bold">✓ {t('ui.max', lang)}</span>
-                          ) : isPurchased ? (
-                            <span className="text-green-400 text-xs font-bold">✓ {t('ui.purchased', lang)}</span>
-                          ) : upgrade.maxLevel ? (
-                            <span className="text-yellow-400 text-sm font-bold inline-flex items-center gap-1"><CoinIcon size={16} /> {currentCost} ({upgrade.currentLevel || 0}/{upgrade.maxLevel})</span>
-                          ) : (
-                            <span className="text-yellow-400 text-sm font-bold inline-flex items-center gap-1"><CoinIcon size={16} /> {currentCost}</span>
+                        <span className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl border ${done ? 'bg-emerald-950/60 border-emerald-500/40' : 'bg-black/40 border-white/10'}`}>
+                          <span className="emoji">{!requiresMet ? '🔒' : upgrade.emoji}</span>
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="flex items-start justify-between gap-2">
+                            <span className="text-white text-sm md:text-base leading-tight">{name}</span>
+                            {done ? (
+                              <span className="shrink-0 text-emerald-300 text-xs">✓ {isMaxLevel ? t('ui.max', lang) : t('ui.purchased', lang)}</span>
+                            ) : (
+                              <span className={`shrink-0 inline-flex items-center gap-1 text-sm ${canBuy ? 'text-amber-300' : 'text-red-300/90'}`}><CoinIcon size={16} /> {currentCost}</span>
+                            )}
+                          </span>
+                          <span className="block font-body text-purple-100/75 text-xs md:text-[13px] leading-snug mt-0.5">{desc}</span>
+                          {upgrade.maxLevel && upgrade.maxLevel > 1 && (
+                            // Livelli comprati come tacche
+                            <span className="flex gap-1 mt-1.5" aria-label={`${level}/${upgrade.maxLevel}`}>
+                              {Array.from({ length: upgrade.maxLevel }, (_, i) => (
+                                <span key={i} className={`h-1.5 flex-1 max-w-[22px] rounded-full ${i < level ? 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,.7)]' : 'bg-white/10'}`} />
+                              ))}
+                            </span>
                           )}
-                        </div>
-                        
-                        <h3 className="text-white font-bold text-sm md:text-base mb-1">
-                          {upgradeTranslations[lang]?.[upgrade.id]?.name || upgradeTranslations.en?.[upgrade.id]?.name || upgrade.id.replace(/_/g, ' ')}
-                        </h3>
-                        
-                        <p className="text-gray-300 text-xs md:text-sm mb-2">
-                          {upgradeTranslations[lang]?.[upgrade.id]?.description || upgradeTranslations.en?.[upgrade.id]?.description || upgrade.id.replace(/_/g, ' ')}
-                        </p>
-                        
-                        {!requiresMet && upgrade.requires && (
-                          <p className="text-red-400 text-xs">
-                            ⚠️ {t('metashop.requires', lang)}: {upgradeTranslations[lang]?.[upgrade.requires]?.name || upgradeTranslations.en?.[upgrade.requires]?.name || upgrade.requires.replace(/_/g, ' ')}
-                          </p>
-                        )}
+                          {!requiresMet && upgrade.requires && (
+                            <span className="block font-body text-red-300 text-xs mt-1">
+                              {t('metashop.requires', lang)}: {upgradeTranslations[lang]?.[upgrade.requires]?.name || upgradeTranslations.en?.[upgrade.requires]?.name || upgrade.requires.replace(/_/g, ' ')}
+                            </span>
+                          )}
+                        </span>
                       </button>
                     );
                   })}

@@ -1,3 +1,59 @@
+# Halloween Monsters — versione 2.8.1
+
+## Playtest su cellulare, tablet e computer
+Partite automatiche (autopilota) e giro di tutti i menu su iPhone SE (320×568), Pixel 7, iPhone 13 in orizzontale, iPad in verticale e in orizzontale, Galaxy Fold chiuso (280×653), computer 1280×720 e 1920×1080 (anche con l'evento di Natale). Nessun errore nella console, nessuno scorrimento orizzontale.
+
+## Correzioni
+- **Telefono in orizzontale, battaglia:** il riquadro del tuo mostro copriva il mostro nemico. Ora i due mostri stanno al centro dell'arena.
+- **Schermi bassi (iPhone SE):** nella schermata iniziale l'ultima fila di pulsanti (Statistiche, Impostazioni) finiva sotto il banner pubblicitario. Su schermi alti fino a 620 px mostri, logo e pulsanti si compattano.
+- **Schermata iniziale:** i pulsanti del menu sono centrati anche quando non riempiono la riga (su tablet restava un buco a destra).
+- **Schermi stretti (280 px):** "Inizia Gioco", "Monete Gratis", "Indietro" delle Statistiche e i nodi della mappa uscivano dal bordo destro.
+- **Obiettivi:** su schermi da 320 px "Giornaliere" usciva dalla scheda.
+- **Autopilota:** il riquadro "Gioca al posto tuo" copriva il titolo della scelta del mostro, l'intestazione della Bottega della Strega (dolcetti e ritorno alla mappa) e la parte alta degli eventi.
+
+## Bilanciamento
+Simulate 1200 partite normali e 2000 con il Natale (stessa IA dell'autopilota, senza Meta Negozio): ondata mediana 20 in entrambi i casi, nessun blocco e nessuna azione non valida.
+- Con il Natale le sconfitte nelle ondate 1-5 salivano dal 7,8% al 9,9%, per via dei selvatici di Ghiaccio e della Notte Gelida fin dalla prima lotta. Ora arrivano dall'ondata 3 (9,1% di sconfitte, differenza nel margine del caso). I mostri addobbati e gli eventi di festa non cambiano.
+- Simulatore: nuova opzione `XMAS=1` per provare l'evento di Natale.
+
+# Halloween Monsters — versione 2.8.0
+
+## Restyling grafico
+Controllate tutte le schermate a 360×640 (cellulare) e 1280×720 (computer), con e senza l'evento di Natale.
+
+- **Caratteri da videogioco**, inclusi nel pacchetto (nessun download esterno): Creepster per il logo e la sconfitta (lettere colanti), Lilita One per titoli e pulsanti, Nunito per i testi. Prima tutto il gioco usava il carattere di sistema.
+- **Logo** "HALLOWEEN / MOSTRI" con riempimento a fiamma, contorno scuro e bagliore, al posto della scritta sfocata.
+- **Battaglia:** terreno con profondità e luce lunare, erba scura in primo piano, fuochi fatui, vignettatura ai bordi. La luna non sta più dietro al mostro nemico. Gli sprite si adattano all'altezza dell'arena, così il riquadro del tuo mostro non copre più la piattaforma nemica quando è aperto il menu delle mosse.
+- **Mappa:** su computer il percorso sta a sinistra e squadra, inventario e cura a destra, tutto visibile senza scorrere (prima il percorso finiva sotto il bordo dello schermo). Le tappe future mostrano il loro colore (prima erano quasi nere) e i collegamenti sono più visibili. Il negozio ha l'icona ⚗️ al posto del minimarket "24".
+- **Bottega della Strega** (negozio della mappa) rifatta: pozioni, cattura e strumenti in sezioni, icona grande, quanti ne possiedi e prezzo in evidenza (rosso se non bastano i dolcetti, MAX se la scorta è piena). Intestazione fissa con dolcetti e ritorno alla mappa.
+- **Eventi e falò:** carta con medaglione luminoso (viola per gli eventi, arancione per il falò); l'emoji dell'evento va nel medaglione invece di ripetersi nel testo.
+- **Meta Negozio:** i potenziamenti che non puoi ancora permetterti restano leggibili (prima erano tutti grigi e trasparenti); i livelli comprati sono tacche dorate, quelli bloccati hanno il lucchetto.
+- **Sconfitta:** titolo colante rosso, squadra caduta in grigio, ondata, medaglie e dolcetti in tre riquadri.
+
+## Correzioni
+- Statistiche: il riquadro "Monsters" era in inglese in tutte le lingue.
+- Meta Negozio in italiano: "Super Blood Potion" ora è "Super Pozione di Sangue".
+- Obiettivi su cellulare: le schede "Giornaliere (0)", "Settimanali (0)" erano tagliate; ora il numero compare come pallino rosso solo quando c'è una ricompensa da riscuotere.
+- Schermata iniziale su cellulare: fantasma e pipistrello in alto non escono più dallo schermo.
+
+# Halloween Monsters — versione 2.7.0
+
+## Evento stagionale: Natale Stregato 🎄
+Dal 1° dicembre al 6 gennaio (Epifania) le terre stregate si coprono di neve. L'evento si accende e si spegne da solo con la data del dispositivo; per provarlo fuori stagione si aggiunge `?natale=1` all'indirizzo (`?natale=0` lo spegne).
+
+- **Calendario dell'Avvento Maledetto.** Nella schermata iniziale, al posto del sottotitolo, c'è il riquadro dell'evento con un regalo da aprire ogni giorno: 40 Monete Maledette, +5 per ogni regalo già aperto nell'edizione (fino a 90). Giorni speciali: Vigilia 200, Natale 300, 31 dicembre e 1° gennaio 150, Befana (6 gennaio) 250. Su computer mostra anche il conto alla rovescia per Natale.
+- **Meteo Notte Gelida ❄️.** Una lotta su quattro durante l'evento: mosse Ghiaccio +20%, neve che cade nell'arena e luna azzurra.
+- **Mostri addobbati.** Il 22% dei nemici non boss compare addobbato (🎄 accanto al nome, fiocco 🎀): la lotta dà il 50% di dolcetti in più e +20 Monete Maledette. Le statistiche non cambiano. Se lo catturi, resta addobbato.
+- **Più mostri di ghiaccio.** Un selvatico su quattro viene dai mostri di tipo Ghiaccio adatti al livello (Freddolino, Pinguombroso e le loro evoluzioni).
+- **Eventi di festa sulla mappa.** Due eventi su tre sono natalizi e i nodi evento diventano pacchi regalo 🎁 (il negozio ha un alberello 🎄): calza della Befana (dolcetti o carbone dolce), albero stregato che cura, regalo sotto l'albero (uno strumento a sorpresa), campane di mezzanotte (+5 PP), slitta fantasma (+60 dolcetti), cioccolata calda della strega, Fantasma del Natale Passato (Caramella Rara), pupazzo di neve maledetto e Krampus che ruba i dolcetti (o maledice la squadra se non ne hai).
+- **Neve** che cade su schermata iniziale e mappa (spenta con "Animazioni" disattivate nelle Impostazioni o con la riduzione del movimento del sistema).
+- Tutti i testi tradotti in italiano, inglese, francese, spagnolo e turco.
+- Telemetria: evento `xmas_gift` (giorno e monete) a ogni regalo aperto.
+
+## Codice
+- Regole e date dell'evento in `src/christmas.ts`. `buildEncounter` accetta `{ christmas: true }`; il simulatore di bilanciamento non lo passa, quindi i suoi risultati non cambiano.
+- Nuovo campo `xmasGifts` nei dati permanenti (giorni dei regali aperti), nuovo campo `festive` nei mostri.
+
 # Halloween Monsters — versione 2.6.1
 
 ## Prestazioni

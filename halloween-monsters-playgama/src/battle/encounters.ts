@@ -7,6 +7,7 @@ import {
 import { expForLevel, type BattleKind } from './engine';
 import { growthBetween } from './growth';
 import { clone } from '../clone';
+import { FESTIVE_CHANCE, ICE_WILD_CHANCE } from '../christmas';
 
 
 /** Ondata del boss finale: dopo si continua in modalità infinita. */
@@ -118,7 +119,23 @@ export interface Encounter {
   encounter: EncounterKind;
 }
 
-export function buildEncounter(nodeType: MapNodeType, wave: number, nodeId: number): Encounter {
+export interface EncounterOptions {
+  /** Evento Natale Stregato: più mostri Ghiaccio e nemici addobbati. */
+  christmas?: boolean;
+}
+
+/** Prima ondata con i selvatici di Ghiaccio e la Notte Gelida: le prime due restano quelle normali
+ *  (dai playtest: con il Ghiaccio fin dall'inizio le sconfitte nelle ondate 1-5 salivano dall'8% al 10%). */
+export const XMAS_EFFECTS_FROM_WAVE = 3;
+
+/** Natale Stregato: a volte il selvatico viene dai mostri di tipo Ghiaccio adatti al livello. */
+function seasonalPool(pool: Monster[], wave: number, opts: EncounterOptions): Monster[] {
+  if (!opts.christmas || wave < XMAS_EFFECTS_FROM_WAVE || Math.random() >= ICE_WILD_CHANCE) return pool;
+  const ice = pool.filter(m => m.type === 'ghiaccio');
+  return ice.length ? ice : pool;
+}
+
+export function buildEncounter(nodeType: MapNodeType, wave: number, nodeId: number, opts: EncounterOptions = {}): Encounter {
   const level = targetLevel(wave, nodeId);
   const progress = (wave - 1) * 10 + nodeId;
   let result: Encounter;
@@ -160,12 +177,19 @@ export function buildEncounter(nodeType: MapNodeType, wave: number, nodeId: numb
       const pool = wildPool(level);
       result = { enemies: [spawn(pick(pool), level), spawn(pick(pool), Math.max(3, level - 1))], catchable: true, kind: 'wild', encounter: 'double' };
     } else {
-      const pool = wildPool(level);
+      const pool = seasonalPool(wildPool(level), wave, opts);
       const jitter = Math.floor(Math.random() * 3) - 1;
       result = { enemies: [spawn(pick(pool), Math.max(2, level + jitter))], catchable: true, kind: 'wild', encounter: 'wild' };
     }
     result.enemies.forEach(m => {
       if (!m.isBoss && Math.random() < SHINY_CHANCE) makeShiny(m);
+    });
+  }
+
+  // Natale Stregato: mostri addobbati (solo aspetto e premi, statistiche invariate)
+  if (opts.christmas) {
+    result.enemies.forEach(m => {
+      if (!m.isBoss && Math.random() < FESTIVE_CHANCE) m.festive = true;
     });
   }
 
