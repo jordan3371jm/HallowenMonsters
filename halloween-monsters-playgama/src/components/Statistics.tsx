@@ -21,6 +21,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Win Rate',
       monstersDefeated: 'Monsters Defeated',
       monstersCaught: 'Monsters Caught',
+      monsters: 'Monsters',
       gymLeadersDefeated: 'Gym Leaders Defeated',
       longestStreak: 'Longest Win Streak',
       favoriteMonster: 'Favorite Monster',
@@ -39,6 +40,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Percentuale Vittorie',
       monstersDefeated: 'Mostri Sconfitti',
       monstersCaught: 'Mostri Catturati',
+      monsters: 'Mostri',
       gymLeadersDefeated: 'Capipalestra Sconfitti',
       longestStreak: 'Serie Vittorie Più Lunga',
       favoriteMonster: 'Mostro Preferito',
@@ -57,6 +59,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Taux de Victoire',
       monstersDefeated: 'Monstres Vaincus',
       monstersCaught: 'Monstres Capturés',
+      monsters: 'Monstres',
       gymLeadersDefeated: 'Champions Vaincus',
       longestStreak: 'Plus Longue Série de Victoires',
       favoriteMonster: 'Monstre Favori',
@@ -75,6 +78,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Tasa de Victoria',
       monstersDefeated: 'Monstruos Derrotados',
       monstersCaught: 'Monstruos Capturados',
+      monsters: 'Monstruos',
       gymLeadersDefeated: 'Líderes Derrotados',
       longestStreak: 'Racha de Victorias Más Larga',
       favoriteMonster: 'Monstruo Favorito',
@@ -93,6 +97,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
       winRate: 'Kazanma Oranı',
       monstersDefeated: 'Yenilen Canavarlar',
       monstersCaught: 'Yakalanan Canavarlar',
+      monsters: 'Canavarlar',
       gymLeadersDefeated: 'Yenilen Liderler',
       longestStreak: 'En Uzun Galibiyet Serisi',
       favoriteMonster: 'Favori Canavar',
@@ -168,7 +173,7 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
             </div>
 
             <div className="bg-purple-900/30 rounded-lg p-4 border border-purple-600">
-              <h3 className="text-white font-bold text-lg mb-3">Monsters</h3>
+              <h3 className="text-white font-bold text-lg mb-3">{t.monsters}</h3>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-gray-400 text-sm">{t.monstersDefeated}</p>

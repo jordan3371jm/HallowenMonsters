@@ -1629,8 +1629,8 @@ export default function App() {
         <div className="text-center mb-3 md:mb-6 animate-fade-in-down">
           {/* Floating Halloween Icons */}
           <div className="relative mb-2 md:mb-4">
-            <div className="absolute -top-8 -left-12 text-4xl animate-float-slow">👻</div>
-            <div className="absolute -top-6 -right-12 text-4xl animate-float-slow" style={{ animationDelay: '1s' }}>🦇</div>
+            <div className="absolute -top-2 md:-top-8 -left-2 md:-left-12 text-3xl md:text-4xl animate-float-slow">👻</div>
+            <div className="absolute -top-1 md:-top-6 -right-2 md:-right-12 text-3xl md:text-4xl animate-float-slow" style={{ animationDelay: '1s' }}>🦇</div>
             <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}>{christmas ? '⛄' : '🕷️'}</div>
             <div className="absolute -bottom-6 -right-8 text-3xl animate-float-slow" style={{ animationDelay: '3s' }}>{christmas ? '🎄' : '💀'}</div>
 
@@ -1660,26 +1660,12 @@ export default function App() {
           </div>
           
           {/* Title with enhanced glow */}
-          <h1 
-            className="text-4xl md:text-8xl [@media(max-height:760px)]:md:text-6xl font-black mb-1 md:mb-3 animate-title-glow"
-            style={{ 
-              textShadow: '0 0 30px #ff8c00, 0 0 60px #ff4500, 0 0 90px #ff6347',
-              background: 'linear-gradient(135deg, #ff8c00, #ff4500, #ff6347)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
+          {/* Logo: lettere colanti con contorno scuro e bagliore (contorno e ombra statici, anima solo la scala) */}
+          <h1 className="title-logo font-spooky text-5xl md:text-8xl [@media(max-height:760px)]:md:text-7xl leading-none mb-0 md:mb-1 animate-title-glow" data-text={t('title.halloween', lang)}>
             {t('title.halloween', lang)}
           </h1>
-          <h2 
-            className="text-2xl md:text-6xl [@media(max-height:760px)]:md:text-4xl font-bold mb-2 md:mb-4 animate-title-glow"
-            style={{ 
-              textShadow: '0 0 20px #9370db, 0 0 40px #8a2be2',
-              animationDelay: '0.5s',
-            }}
-          >
-            <span className="text-purple-300">{t('title.monsters', lang)}</span>
+          <h2 className="title-sub text-2xl md:text-5xl [@media(max-height:760px)]:md:text-4xl leading-none mb-2 md:mb-4 tracking-[0.25em] uppercase">
+            {t('title.monsters', lang)}
           </h2>
           {christmas ? renderChristmasBanner() : (
             <p className="text-green-400 text-sm md:text-xl mb-3 md:mb-6 [@media(max-height:760px)]:md:mb-3 italic animate-fade-in" style={{ animationDelay: '1s' }}>
@@ -2014,7 +2000,7 @@ export default function App() {
     const nodeStyle: Record<MapNodeType, { emoji: string; ring: string; bg: string; text: string; glow: string }> = {
       wild:       { emoji: '👻', ring: 'border-violet-400',  bg: 'from-violet-600 to-purple-900',  text: 'text-violet-300', glow: 'rgba(167,139,250,0.55)' },
       trainer:    { emoji: '🧙', ring: 'border-sky-400',     bg: 'from-sky-600 to-blue-900',       text: 'text-sky-300',    glow: 'rgba(56,189,248,0.55)' },
-      shop:       { emoji: '🏪', ring: 'border-emerald-400', bg: 'from-emerald-600 to-green-900',  text: 'text-emerald-300',glow: 'rgba(52,211,153,0.55)' },
+      shop:       { emoji: '⚗️', ring: 'border-emerald-400', bg: 'from-emerald-600 to-green-900',  text: 'text-emerald-300',glow: 'rgba(52,211,153,0.55)' },
       event:      { emoji: '❓', ring: 'border-fuchsia-400', bg: 'from-fuchsia-600 to-purple-900', text: 'text-fuchsia-300',glow: 'rgba(232,121,249,0.55)' },
       gym_leader: { emoji: '⚔️', ring: 'border-amber-400',   bg: 'from-orange-600 to-red-900',     text: 'text-amber-300',  glow: 'rgba(251,146,60,0.7)' },
       rest:       { emoji: '🔥', ring: 'border-rose-400',    bg: 'from-rose-600 to-orange-900',    text: 'text-rose-300',   glow: 'rgba(251,113,133,0.6)' },
@@ -2055,7 +2041,7 @@ export default function App() {
                 ? 'border-green-500/60 bg-gradient-to-b from-gray-700 to-gray-900 opacity-70'
                 : isAccessible
                 ? `${st.ring} bg-gradient-to-b ${st.bg} animate-node-pulse group-hover:scale-110 group-active:scale-95`
-                : 'border-gray-700 bg-gradient-to-b from-gray-800 to-gray-950 opacity-40 grayscale'
+                : `${st.ring} bg-gradient-to-b ${st.bg} opacity-45 saturate-[.35]`
             }`}
             style={!node.completed && isAccessible ? { boxShadow: `0 0 18px ${st.glow}` } : undefined}
           >
@@ -2067,7 +2053,7 @@ export default function App() {
               <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-orange-400 text-xs animate-bounce" aria-hidden="true">📍</span>
             )}
           </span>
-          <span className={`text-[10px] md:text-xs font-bold leading-none ${node.completed ? 'text-green-400/80' : isAccessible ? st.text : 'text-gray-600'}`}>
+          <span className={`text-[10px] md:text-xs font-bold leading-none ${node.completed ? 'text-green-400/80' : isAccessible ? st.text : 'text-gray-400/70'}`}>
             {t(`map.${node.type}`, lang)}
           </span>
         </button>
@@ -2104,11 +2090,11 @@ export default function App() {
         </div>
 
         {/* Con l'autopilota attivo lascia posto al suo riquadro in alto */}
-        <div className={`relative z-10 max-w-4xl mx-auto p-3 md:p-6 ${settings.autopilot ? 'pt-20 md:pt-20' : ''}`}>
+        <div className={`relative z-10 max-w-4xl lg:max-w-6xl mx-auto p-3 md:p-6 lg:pt-4 ${settings.autopilot ? 'pt-20 md:pt-20 lg:pt-20' : ''}`}>
           {/* Header ondata */}
-          <div className="text-center mb-4 md:mb-6 animate-fade-in-down">
+          <div className="text-center mb-4 md:mb-6 lg:mb-3 animate-fade-in-down">
             <h2
-              className="text-4xl md:text-6xl font-black tracking-wide"
+              className="text-4xl md:text-6xl lg:text-5xl font-black tracking-wide"
               style={{
                 background: 'linear-gradient(135deg, #fb923c, #f97316, #c026d3)',
                 WebkitBackgroundClip: 'text',
@@ -2137,7 +2123,7 @@ export default function App() {
           </div>
 
           {/* Risorse: dolcetti e medaglie */}
-          <div className="flex justify-center gap-2 md:gap-3 mb-4 md:mb-5 animate-fade-in">
+          <div className="flex justify-center gap-2 md:gap-3 mb-4 md:mb-5 lg:mb-4 animate-fade-in">
             <span className="inline-flex items-center gap-1.5 px-3 md:px-4 py-1.5 rounded-full bg-amber-950/70 border border-amber-500/50 text-amber-300 font-bold text-sm md:text-base shadow-lg shadow-amber-900/40">
               🍬 {gameState.candies} <span className="hidden md:inline font-normal text-amber-200/80 text-xs">{t('map.candies', lang)}</span>
             </span>
@@ -2146,8 +2132,10 @@ export default function App() {
             </span>
           </div>
 
+          {/* Su schermi larghi: percorso a sinistra, squadra e borsa a destra (tutto visibile senza scorrere) */}
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5 lg:items-start">
           {/* Squadra */}
-          <div className="bg-black/65 rounded-2xl p-3 md:p-4 mb-4 md:mb-5 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up">
+          <div className="bg-black/65 rounded-2xl p-3 md:p-4 mb-4 md:mb-5 lg:mb-0 lg:col-start-2 lg:row-start-1 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up">
             <div className="flex justify-between items-center mb-2">
               <span className="text-xs md:text-sm text-purple-300 font-black tracking-widest uppercase">🧟 {t('map.team', lang)}</span>
               <button
@@ -2207,7 +2195,7 @@ export default function App() {
           </div>
 
           {/* Percorso della wave */}
-          <div className="bg-black/65 rounded-2xl p-4 md:p-6 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
+          <div className="map-board rounded-2xl p-4 md:p-6 lg:col-start-1 lg:row-start-1 lg:row-span-3 border border-purple-600/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
             <h3 className="text-base md:text-xl font-black text-center mb-4 md:mb-6 tracking-wide">
               <span
                 style={{
@@ -2227,7 +2215,7 @@ export default function App() {
                   {band === 1 && (
                     // Connettore verticale a destra tra le due righe
                     <div className="flex justify-end pr-6 md:pr-8">
-                      <div className={`w-0.5 md:w-1 h-4 md:h-6 rounded-full ${stepDone(4) ? 'bg-green-500/60' : 'bg-purple-800/40'}`} />
+                      <div className={`w-0.5 md:w-1 h-4 md:h-6 rounded-full ${stepDone(4) ? 'bg-green-500/60' : 'bg-purple-500/35'}`} />
                     </div>
                   )}
                   <div className="flex items-center">
@@ -2237,7 +2225,7 @@ export default function App() {
                           {columns[st].map(node => renderNode(node, band))}
                         </div>
                         {i < steps.length - 1 && (
-                          <div className={`flex-1 h-0.5 md:h-1 mx-0.5 rounded-full ${stepDone(st) && stepDone(steps[i + 1]) ? 'bg-green-500/60' : stepDone(band === 0 ? st : steps[i + 1]) ? 'bg-gradient-to-r from-green-500/50 to-purple-800/40' : 'bg-purple-800/40'}`} />
+                          <div className={`flex-1 h-0.5 md:h-1 mx-0.5 rounded-full ${stepDone(st) && stepDone(steps[i + 1]) ? 'bg-green-500/60' : stepDone(band === 0 ? st : steps[i + 1]) ? 'bg-gradient-to-r from-green-500/50 to-purple-500/35' : 'bg-purple-500/35'}`} />
                         )}
                       </div>
                     ))}
@@ -2250,7 +2238,7 @@ export default function App() {
 
           {/* Inventario */}
           {gameState.items.some(i => i.quantity > 0) && (
-            <div className="bg-black/65 rounded-2xl p-3 md:p-4 mt-4 md:mt-5 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
+            <div className="bg-black/65 rounded-2xl p-3 md:p-4 mt-4 md:mt-5 lg:mt-0 lg:col-start-2 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
               <h4 className="text-xs md:text-sm font-black text-purple-300 mb-2 tracking-widest uppercase">🎒 {t('map.inventory', lang)}</h4>
               <div className="flex flex-wrap gap-1.5 md:gap-2">
                 {gameState.items.filter(i => i.quantity > 0).map(item => (
@@ -2263,7 +2251,7 @@ export default function App() {
           )}
 
           {/* Cura squadra */}
-          <div className="mt-4 md:mt-6 text-center animate-fade-in-up" style={{ animationDelay: '0.35s' }}>
+          <div className="mt-4 md:mt-6 lg:mt-0 lg:col-start-2 text-center animate-fade-in-up" style={{ animationDelay: '0.35s' }}>
             <button
               onClick={healTeam}
               disabled={gameState.healsUsed >= 2}
@@ -2272,6 +2260,7 @@ export default function App() {
               <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
               <span className="relative">💚 {t('map.heal', lang)} <span className="text-green-200/80">({gameState.healsUsed}/2)</span></span>
             </button>
+          </div>
           </div>
         </div>
       </div>
@@ -2314,66 +2303,106 @@ export default function App() {
     );
   };
 
-  const renderShop = () => (
-    <div className="min-h-screen bg-gradient-to-b from-purple-950 via-gray-900 to-black p-3 md:p-4">
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-black/60 rounded-xl p-4 md:p-6 border border-orange-800">
-          <h2 className="text-2xl md:text-3xl font-bold text-orange-400 mb-2 text-center">{t('shop.title', lang)}</h2>
-          <p className="text-yellow-400 text-center mb-4 md:mb-6 text-sm md:text-base">{t('map.candies', lang)}: {gameState.candies}</p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3">
-            {shopPrices.map(item => {
-              const inventoryItem = gameState.items.find(entry => entry.id === item.id);
-              const potionItem = inventoryItem?.category === 'potion';
-              const capacity = potionItem ? getItemStackCapacity(item.id, persistentData.upgrades) : Infinity;
-              const full = potionItem && (inventoryItem?.quantity || 0) >= capacity;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => buyItem(item.id, item.cost)}
-                  disabled={gameState.candies < item.cost || full}
-                  className="p-2 md:p-3 rounded-lg bg-purple-900/50 border border-purple-700 hover:bg-purple-800/50 disabled:opacity-40 transition-all text-left"
-                >
-                  <p className="text-white font-bold text-xs md:text-sm">{tItem(item.id, lang)}</p>
-                  <p className="text-xs text-gray-400">{tItemDesc(item.id, lang)}</p>
-                  {potionItem && <p className="text-xs text-gray-400">{t('shop.stock', lang)}: {inventoryItem?.quantity || 0}/{capacity}</p>}
-                  <p className="text-yellow-400 text-xs md:text-sm mt-1">🍬 {item.cost}</p>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-4 md:mt-6 text-center">
-            <button onClick={() => returnToMap()} className="px-4 md:px-6 py-2 md:py-3 bg-orange-700 text-white rounded-lg hover:bg-orange-600 font-bold text-sm md:text-base">
-              {t('battle.return_map', lang)}
+  const renderShop = () => {
+    // Negozio della strega: strumenti divisi per categoria, icona grande e prezzo ben visibile
+    const groups: { cat: ItemType['category']; key: string; accent: string }[] = [
+      { cat: 'potion', key: 'shop.cat_potion', accent: 'text-rose-300' },
+      { cat: 'capture', key: 'shop.cat_capture', accent: 'text-amber-300' },
+      { cat: 'tool', key: 'shop.cat_tool', accent: 'text-sky-300' },
+    ];
+    const catOf = (id: string) => defaultItems.find(i => i.id === id)?.category ?? 'tool';
+    return (
+      <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-[#1d0b2e] via-[#0f0618] to-black p-3 md:p-5">
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-[520px] h-[260px] bg-emerald-500/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 -left-20 w-72 h-72 bg-orange-600/10 rounded-full blur-3xl" />
+        </div>
+        <div className="relative max-w-3xl mx-auto">
+          {/* Intestazione fissa: titolo, dolcetti, ritorno alla mappa */}
+          <div className="sticky top-0 z-20 -mx-3 md:mx-0 px-3 md:px-4 py-2.5 mb-3 md:mb-4 md:rounded-2xl bg-[#140821]/95 border-b md:border border-emerald-500/40 shadow-lg shadow-black/40 flex items-center gap-3">
+            <h2 className="flex-1 text-xl md:text-3xl text-emerald-300 leading-tight" style={{ textShadow: '0 2px 0 #052e1c, 0 0 14px rgba(52,211,153,.45)' }}>{t('shop.title', lang)}</h2>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/80 border border-amber-400/60 text-amber-200 font-black text-sm md:text-base">🍬 {gameState.candies}</span>
+            <button onClick={() => { playSfx('ui_back'); returnToMap(); }} className="px-3 md:px-4 py-2 min-h-[40px] rounded-xl bg-gradient-to-b from-orange-500 to-orange-700 border-2 border-orange-300 text-white text-sm md:text-base shadow-md">
+              🗺️ <span className="hidden sm:inline">{t('battle.return_map', lang)}</span>
             </button>
           </div>
+
+          {groups.map(group => {
+            const list = shopPrices.filter(p => catOf(p.id) === group.cat);
+            if (!list.length) return null;
+            return (
+              <section key={group.cat} className="mb-4 md:mb-5">
+                <h3 className={`text-sm md:text-base tracking-widest uppercase mb-2 px-1 ${group.accent}`}>{t(group.key, lang)}</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3">
+                  {list.map(item => {
+                    const inventoryItem = gameState.items.find(entry => entry.id === item.id);
+                    const base = defaultItems.find(entry => entry.id === item.id);
+                    const owned = inventoryItem?.quantity || 0;
+                    const potionItem = inventoryItem?.category === 'potion';
+                    const capacity = potionItem ? getItemStackCapacity(item.id, persistentData.upgrades) : Infinity;
+                    const full = potionItem && owned >= capacity;
+                    const affordable = gameState.candies >= item.cost;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => buyItem(item.id, item.cost)}
+                        disabled={!affordable || full}
+                        className="group flex items-center gap-3 p-2.5 md:p-3 rounded-2xl text-left border-2 transition-all bg-gradient-to-br from-purple-900/60 to-[#140a22] border-purple-600/50 hover:border-emerald-400/80 hover:-translate-y-0.5 active:translate-y-0 disabled:hover:translate-y-0 disabled:opacity-50 disabled:hover:border-purple-600/50 shadow-md shadow-black/30"
+                      >
+                        <span className="shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center text-2xl md:text-3xl group-hover:scale-110 transition-transform">
+                          <span className="emoji">{base?.emoji ?? '❔'}</span>
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-display text-white text-sm md:text-base leading-tight">{tItem(item.id, lang)}</span>
+                          <span className="block font-body text-[11px] md:text-xs text-purple-200/75 leading-snug">{tItemDesc(item.id, lang)}</span>
+                          <span className="block font-body text-[11px] text-gray-400 mt-0.5">
+                            {t('shop.owned', lang)}: <b className="text-gray-200">{owned}</b>{potionItem ? ` / ${capacity}` : ''}
+                          </span>
+                        </span>
+                        <span className={`shrink-0 self-center px-2.5 py-1 rounded-full font-black text-xs md:text-sm border ${full ? 'bg-gray-800 border-gray-600 text-gray-400' : affordable ? 'bg-amber-500/20 border-amber-400/70 text-amber-200' : 'bg-red-950/60 border-red-700/60 text-red-300'}`}>
+                          {full ? 'MAX' : `🍬 ${item.cost}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderEvent = () => {
     const isRest = gameState.map[gameState.currentNode]?.type === 'rest';
-    const lines = gameState.battleLog?.length ? gameState.battleLog : [''];
+    const raw = gameState.battleLog?.length ? gameState.battleLog : [''];
+    // L'emoji iniziale del messaggio va nel medaglione (non ripetuta nel testo)
+    const lead = raw[0].match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+    const icon = lead ? lead[1] : isRest ? '🔥' : eventIcon;
+    const lines = lead ? [raw[0].slice(lead[0].length), ...raw.slice(1)] : raw;
     return (
-      <div className="min-h-screen bg-gradient-to-b from-purple-950 via-gray-900 to-black p-3 md:p-4 flex items-center justify-center">
-        <div className="bg-black/60 rounded-2xl p-6 md:p-8 border-2 border-purple-700 max-w-md w-full text-center shadow-2xl shadow-purple-900/50 animate-fade-in-up">
-          <div className="text-6xl md:text-7xl mb-4 animate-bounce-slow">{isRest ? '🔥' : eventIcon}</div>
+      <div className={`event-scene ${isRest ? 'event-rest' : 'event-mystic'} min-h-screen relative overflow-hidden p-3 md:p-4 flex items-center justify-center`}>
+        {renderSnow()}
+        <div className="event-card relative max-w-md w-full text-center rounded-3xl px-5 pt-14 pb-6 md:px-8 md:pb-8 animate-fade-in-up">
+          {/* Medaglione con l'icona dell'evento, a cavallo del bordo */}
+          <div className="event-medal absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center text-5xl md:text-6xl">
+            <span className="emoji animate-bounce-slow">{icon}</span>
+          </div>
           {lines.map((line, i) => (
-            <p key={i} className={`${i === 0 ? 'text-lg md:text-xl text-purple-100 font-bold' : 'text-sm md:text-base text-purple-300'} mb-3 px-2`}>{line}</p>
+            <p key={i} className={`${i === 0 ? (line.length <= 60 ? 'font-display text-xl md:text-2xl' : 'font-extrabold text-lg md:text-xl') + ' text-white leading-snug' : 'text-sm md:text-base text-purple-100/85'} mb-3 px-1`}>{line}</p>
           ))}
           {isRest && (
             <div className="flex flex-wrap justify-center gap-2 my-4">
               {gameState.team.map((m, i) => (
-                <div key={i} className="flex flex-col items-center bg-purple-900/40 rounded-xl px-2 py-1 border border-purple-700/50">
+                <div key={i} className="flex flex-col items-center bg-black/35 rounded-xl px-2 py-1 border border-orange-400/30">
                   <MonsterIcon monsterId={m.id} emoji={m.emoji} size="sm" />
                   <span className="text-[11px] text-green-300 font-bold">{m.stats.hp}/{m.stats.maxHp}</span>
                 </div>
               ))}
             </div>
           )}
-          <button onClick={() => { playSfx('ui_click'); returnToMap(); }} className="mt-2 px-6 py-3 min-h-[48px] bg-gradient-to-b from-orange-500 to-orange-700 text-white rounded-xl font-black text-base border-2 border-orange-300 shadow-lg">
+          <button onClick={() => { playSfx('ui_click'); returnToMap(); }} className="mt-2 px-8 py-3 min-h-[48px] bg-gradient-to-b from-orange-500 to-orange-700 text-white rounded-2xl text-lg border-2 border-orange-300 shadow-lg shadow-orange-900/50 hover:scale-105 active:scale-95 transition-transform">
             {t('event.continue', lang)} ➜
           </button>
         </div>
@@ -2582,16 +2611,33 @@ export default function App() {
     const amuletReady = hasUpgrade(persistentData.upgrades, 'gravedigger_amulet') && !amuletReviveUsed && hasFainted;
     const adReviveReady = hasFainted && (gameState.revivesUsed || 0) < 1 && isRewardedAvailable();
     return (
-      <div className="min-h-screen bg-gradient-to-b from-red-950 via-black to-purple-950 p-3 md:p-4 flex items-center justify-center">
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_50%_35%,#4a0a14_0%,#14040a_55%,#000_100%)] p-3 md:p-4 flex items-center justify-center">
         <div className="text-center px-4 max-w-md w-full animate-fade-in-up">
-          <div className="text-7xl md:text-8xl mb-4 animate-float-slow">💀</div>
-          <h2 className="text-4xl md:text-5xl font-black text-red-400 mb-4" style={{ textShadow: '0 0 20px #ef4444' }}>
+          <div className="text-7xl md:text-8xl mb-2 animate-float-slow drop-shadow-[0_0_25px_rgba(239,68,68,0.6)]">💀</div>
+          <h2 className="font-spooky text-5xl md:text-7xl text-red-500 mb-4 leading-none" style={{ textShadow: '0 4px 0 #3b0707, 0 0 24px rgba(239,68,68,.6)' }}>
             {t('gameover.title', lang)}
           </h2>
-          <div className="bg-black/50 rounded-2xl border border-red-800/60 p-4 mb-6 space-y-1">
-            <p className="text-gray-300 text-sm md:text-base">{t('gameover.run_ended', lang)} <b className="text-white">{gameState.currentWave}</b></p>
-            <p className="text-purple-300 text-sm md:text-base">{t('gameover.medals', lang)} {gameState.medals.length} 🏅</p>
-            <p className="text-yellow-400 text-sm md:text-base">{t('gameover.candies', lang)} {gameState.candies} 🍬</p>
+          {/* La squadra caduta */}
+          <div className="flex justify-center gap-1.5 mb-4 flex-wrap">
+            {gameState.team.map((m, i) => (
+              <div key={i} className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-black/40 border border-red-900/60 flex items-center justify-center grayscale opacity-70">
+                <MonsterIcon monsterId={m.id} emoji={m.emoji} size="sm" />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2 mb-6">
+            <div className="rounded-2xl bg-black/50 border border-red-800/60 py-2.5 px-1">
+              <p className="font-display text-2xl md:text-3xl text-white leading-none">{gameState.currentWave}</p>
+              <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.wave', lang)}</p>
+            </div>
+            <div className="rounded-2xl bg-black/50 border border-indigo-700/60 py-2.5 px-1">
+              <p className="font-display text-2xl md:text-3xl text-indigo-200 leading-none">🏅 {gameState.medals.length}</p>
+              <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.medals', lang)}</p>
+            </div>
+            <div className="rounded-2xl bg-black/50 border border-amber-700/60 py-2.5 px-1">
+              <p className="font-display text-2xl md:text-3xl text-amber-200 leading-none">🍬 {gameState.candies}</p>
+              <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.candies', lang)}</p>
+            </div>
           </div>
           <div className="flex flex-col gap-3 items-stretch">
             {amuletReady && (
@@ -2652,23 +2698,25 @@ export default function App() {
                   role="tab"
                   aria-selected={challengeTab === period}
                   onClick={() => setChallengeTab(period)}
-                  className={`px-2 py-3 min-h-[44px] rounded-lg border font-bold text-sm md:text-base transition-colors ${
+                  className={`relative px-2 py-3 min-h-[44px] rounded-lg border font-bold text-sm md:text-base transition-colors ${
                     challengeTab === period
                       ? 'bg-blue-700 border-blue-400 text-white'
                       : 'bg-gray-900 border-gray-700 text-gray-300 hover:bg-gray-800'
                   }`}
                 >
                   {t(`objectives.tab_${period}`, lang)}
-                  {objectives.length > 0 && (
-                    <span className="ml-1 text-xs">
-                      ({(period === 'daily'
-                        ? persistentData.dailyObjectives
-                        : period === 'weekly'
-                          ? persistentData.weeklyObjectives
-                          : persistentData.monthlyObjectives
-                      ).filter(objective => objective.completed && !objective.claimed).length})
-                    </span>
-                  )}
+                  {(() => {
+                    // Pallino rosso con le ricompense da riscuotere (solo se ce ne sono)
+                    const ready = (period === 'daily'
+                      ? persistentData.dailyObjectives
+                      : period === 'weekly'
+                        ? persistentData.weeklyObjectives
+                        : persistentData.monthlyObjectives
+                    ).filter(objective => objective.completed && !objective.claimed).length;
+                    return ready > 0 ? (
+                      <span className="absolute -top-2 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-red-600 border-2 border-red-200 text-white text-[11px] leading-4 shadow">{ready}</span>
+                    ) : null;
+                  })()}
                 </button>
               ))}
             </div>

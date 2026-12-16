@@ -99,7 +99,11 @@ const translations: Record<string, Record<Language, string>> = {
   'map.nodes_completed': { en: 'nodes cleared', it: 'nodi completati', fr: 'nœuds terminés', es: 'nodos completados', tr: 'düğüm temizlendi' },
 
   // SHOP
-  'shop.title': { en: '🏪 Halloween Shop', it: '🏪 Negozio di Halloween', fr: '🏪 Boutique d\'Halloween', es: '🏪 Tienda de Halloween', tr: '🏪 Cadılar Bayramı Mağazası' },
+  'shop.title': { en: '⚗️ Witch\'s Shop', it: '⚗️ Bottega della Strega', fr: '⚗️ Boutique de la Sorcière', es: '⚗️ Tienda de la Bruja', tr: '⚗️ Cadının Dükkânı' },
+  'shop.cat_potion': { en: 'Potions & cures', it: 'Pozioni e cure', fr: 'Potions et soins', es: 'Pociones y curas', tr: 'İksirler ve tedaviler' },
+  'shop.cat_capture': { en: 'Capture', it: 'Cattura', fr: 'Capture', es: 'Captura', tr: 'Yakalama' },
+  'shop.cat_tool': { en: 'Tools', it: 'Strumenti', fr: 'Outils', es: 'Herramientas', tr: 'Araçlar' },
+  'shop.owned': { en: 'Owned', it: 'Possiedi', fr: 'Possédé', es: 'Tienes', tr: 'Sahip' },
   'shop.stock': { en: 'Stock', it: 'Scorte', fr: 'Stock', es: 'Existencias', tr: 'Stok' },
   'shop.potion_blood': { en: 'Blood Potion', it: 'Pozione Sangue', fr: 'Potion de Sang', es: 'Poción de Sangre', tr: 'Kan İksiri' },
   'shop.potion_blood_desc': { en: 'Restores 30 HP', it: 'Ripristina 30 PS', fr: 'Restaure 30 PV', es: 'Restaura 30 PS', tr: '30 CP yeniler' },

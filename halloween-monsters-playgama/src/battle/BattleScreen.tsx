@@ -702,8 +702,17 @@ export default function BattleScreen(props: Props) {
               <path d="M40 104 v-16 a8 8 0 0 1 16 0 v16z" /><path d="M300 106 v-14 a7 7 0 0 1 14 0 v14z" /><path d="M330 108 h4 v-18 h4 v-4 h-4 v-4 h-4 v4 h-4 v4 h4z" />
             </g>
           </svg>
+          <div className="bs-ground" />
+          <svg className="bs-foreground" viewBox="0 0 400 60" preserveAspectRatio="none">
+            <path d="M0 60 L0 34 q6 -14 10 0 q4 -18 9 0 q5 -12 8 2 q6 -16 10 0 q4 -10 7 4 L52 60 Z" />
+            <path d="M400 60 L400 30 q-6 -14 -10 0 q-4 -20 -9 0 q-5 -12 -8 2 q-6 -16 -11 0 q-3 -10 -7 6 L340 60 Z" />
+          </svg>
+          <span className="bs-wisp" style={{ left: '22%', top: '66%' }} />
+          <span className="bs-wisp bs-wisp-2" style={{ left: '71%', top: '60%' }} />
+          <span className="bs-wisp bs-wisp-3" style={{ left: '48%', top: '82%' }} />
           <div className="bs-fog bs-fog-a" /><div className="bs-fog bs-fog-b" />
           {battle.weather === 'notte_gelida' && <div className="bs-snow" />}
+          <div className="bs-vignette" />
           <span className="bs-bat" style={{ top: '14%', left: '12%' }}>🦇</span>
           <span className="bs-bat bs-bat-2" style={{ top: '8%', left: '58%' }}>🦇</span>
         </div>

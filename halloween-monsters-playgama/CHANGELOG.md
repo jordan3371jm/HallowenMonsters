@@ -1,3 +1,23 @@
+# Halloween Monsters — versione 2.8.0
+
+## Restyling grafico
+Controllate tutte le schermate a 360×640 (cellulare) e 1280×720 (computer), con e senza l'evento di Natale.
+
+- **Caratteri da videogioco**, inclusi nel pacchetto (nessun download esterno): Creepster per il logo e la sconfitta (lettere colanti), Lilita One per titoli e pulsanti, Nunito per i testi. Prima tutto il gioco usava il carattere di sistema.
+- **Logo** "HALLOWEEN / MOSTRI" con riempimento a fiamma, contorno scuro e bagliore, al posto della scritta sfocata.
+- **Battaglia:** terreno con profondità e luce lunare, erba scura in primo piano, fuochi fatui, vignettatura ai bordi. La luna non sta più dietro al mostro nemico. Gli sprite si adattano all'altezza dell'arena, così il riquadro del tuo mostro non copre più la piattaforma nemica quando è aperto il menu delle mosse.
+- **Mappa:** su computer il percorso sta a sinistra e squadra, inventario e cura a destra, tutto visibile senza scorrere (prima il percorso finiva sotto il bordo dello schermo). Le tappe future mostrano il loro colore (prima erano quasi nere) e i collegamenti sono più visibili. Il negozio ha l'icona ⚗️ al posto del minimarket "24".
+- **Bottega della Strega** (negozio della mappa) rifatta: pozioni, cattura e strumenti in sezioni, icona grande, quanti ne possiedi e prezzo in evidenza (rosso se non bastano i dolcetti, MAX se la scorta è piena). Intestazione fissa con dolcetti e ritorno alla mappa.
+- **Eventi e falò:** carta con medaglione luminoso (viola per gli eventi, arancione per il falò); l'emoji dell'evento va nel medaglione invece di ripetersi nel testo.
+- **Meta Negozio:** i potenziamenti che non puoi ancora permetterti restano leggibili (prima erano tutti grigi e trasparenti); i livelli comprati sono tacche dorate, quelli bloccati hanno il lucchetto.
+- **Sconfitta:** titolo colante rosso, squadra caduta in grigio, ondata, medaglie e dolcetti in tre riquadri.
+
+## Correzioni
+- Statistiche: il riquadro "Monsters" era in inglese in tutte le lingue.
+- Meta Negozio in italiano: "Super Blood Potion" ora è "Super Pozione di Sangue".
+- Obiettivi su cellulare: le schede "Giornaliere (0)", "Settimanali (0)" erano tagliate; ora il numero compare come pallino rosso solo quando c'è una ricompensa da riscuotere.
+- Schermata iniziale su cellulare: fantasma e pipistrello in alto non escono più dallo schermo.
+
 # Halloween Monsters — versione 2.7.0
 
 ## Evento stagionale: Natale Stregato 🎄

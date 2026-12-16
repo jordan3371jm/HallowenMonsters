@@ -36,7 +36,7 @@ export const upgradeTranslations: Record<Language, Record<string, { name: string
   },
   it: {
     'extra_potion': { name: 'Pozione Extra Iniziale', description: 'Inizia ogni run con +1 Pozione di Zucca' },
-    'super_potion_extra': { name: 'Super Pozione Extra Iniziale', description: 'Inizia ogni run con +1 Super Blood Potion' },
+    'super_potion_extra': { name: 'Super Pozione Extra Iniziale', description: 'Inizia ogni run con +1 Super Pozione di Sangue' },
     'total_potion_extra': { name: "Pozione Totale Extra Iniziale", description: "Inizia ogni run con +1 Pozione Totale (cura totale: 200 PS + cura gli status)" },
     'elisir_extra': { name: 'Elisir Spettrale Extra Iniziale', description: 'Inizia ogni run con +1 Elisir Spettrale' },
 
