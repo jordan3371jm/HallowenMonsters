@@ -1,3 +1,21 @@
+# Halloween Monsters — versione 2.8.1
+
+## Playtest su cellulare, tablet e computer
+Partite automatiche (autopilota) e giro di tutti i menu su iPhone SE (320×568), Pixel 7, iPhone 13 in orizzontale, iPad in verticale e in orizzontale, Galaxy Fold chiuso (280×653), computer 1280×720 e 1920×1080 (anche con l'evento di Natale). Nessun errore nella console, nessuno scorrimento orizzontale.
+
+## Correzioni
+- **Telefono in orizzontale, battaglia:** il riquadro del tuo mostro copriva il mostro nemico. Ora i due mostri stanno al centro dell'arena.
+- **Schermi bassi (iPhone SE):** nella schermata iniziale l'ultima fila di pulsanti (Statistiche, Impostazioni) finiva sotto il banner pubblicitario. Su schermi alti fino a 620 px mostri, logo e pulsanti si compattano.
+- **Schermata iniziale:** i pulsanti del menu sono centrati anche quando non riempiono la riga (su tablet restava un buco a destra).
+- **Schermi stretti (280 px):** "Inizia Gioco", "Monete Gratis", "Indietro" delle Statistiche e i nodi della mappa uscivano dal bordo destro.
+- **Obiettivi:** su schermi da 320 px "Giornaliere" usciva dalla scheda.
+- **Autopilota:** il riquadro "Gioca al posto tuo" copriva il titolo della scelta del mostro, l'intestazione della Bottega della Strega (dolcetti e ritorno alla mappa) e la parte alta degli eventi.
+
+## Bilanciamento
+Simulate 1200 partite normali e 2000 con il Natale (stessa IA dell'autopilota, senza Meta Negozio): ondata mediana 20 in entrambi i casi, nessun blocco e nessuna azione non valida.
+- Con il Natale le sconfitte nelle ondate 1-5 salivano dal 7,8% al 9,9%, per via dei selvatici di Ghiaccio e della Notte Gelida fin dalla prima lotta. Ora arrivano dall'ondata 3 (9,1% di sconfitte, differenza nel margine del caso). I mostri addobbati e gli eventi di festa non cambiano.
+- Simulatore: nuova opzione `XMAS=1` per provare l'evento di Natale.
+
 # Halloween Monsters — versione 2.8.0
 
 ## Restyling grafico

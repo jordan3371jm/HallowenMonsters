@@ -124,14 +124,14 @@ export default function Statistics({ persistentData, lang, onBack }: StatisticsP
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-950 via-gray-900 to-black p-4">
       <div className="max-w-2xl mx-auto">
-        <div className="bg-black/60 rounded-xl p-6 border-2 border-cyan-600">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-3xl font-bold text-cyan-400">
+        <div className="bg-black/60 rounded-xl p-4 sm:p-6 border-2 border-cyan-600">
+          <div className="flex justify-between items-center gap-2 mb-6">
+            <h1 className="text-2xl sm:text-3xl font-bold text-cyan-400 min-w-0">
               📊 {t.title}
             </h1>
             <button
               onClick={onBack}
-              className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors font-bold"
+              className="shrink-0 px-4 sm:px-6 py-3 min-h-[44px] bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors font-bold"
             >
               ← {t.back}
             </button>

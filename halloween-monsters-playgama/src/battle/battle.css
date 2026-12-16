@@ -446,3 +446,10 @@
 .bs-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 13; background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgba(5, 0, 12, .55) 100%); }
 .bs-info-name, .bs-info-lv, .bs-kind-chip { font-family: "Lilita One", "Nunito Variable", sans-serif; font-weight: 400; letter-spacing: .02em; }
 .bs-info-name { font-size: 16px; }
+
+/* Telefono in orizzontale: l'arena e' bassa e larga, quindi i mostri vanno al centro
+   (altrimenti il riquadro del giocatore copre il nemico) */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .bs-field-enemy { right: 27%; top: 4%; }
+  .bs-field-player { left: 22%; }
+}

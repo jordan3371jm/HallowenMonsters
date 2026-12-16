@@ -124,9 +124,13 @@ export interface EncounterOptions {
   christmas?: boolean;
 }
 
+/** Prima ondata con i selvatici di Ghiaccio e la Notte Gelida: le prime due restano quelle normali
+ *  (dai playtest: con il Ghiaccio fin dall'inizio le sconfitte nelle ondate 1-5 salivano dall'8% al 10%). */
+export const XMAS_EFFECTS_FROM_WAVE = 3;
+
 /** Natale Stregato: a volte il selvatico viene dai mostri di tipo Ghiaccio adatti al livello. */
-function seasonalPool(pool: Monster[], opts: EncounterOptions): Monster[] {
-  if (!opts.christmas || Math.random() >= ICE_WILD_CHANCE) return pool;
+function seasonalPool(pool: Monster[], wave: number, opts: EncounterOptions): Monster[] {
+  if (!opts.christmas || wave < XMAS_EFFECTS_FROM_WAVE || Math.random() >= ICE_WILD_CHANCE) return pool;
   const ice = pool.filter(m => m.type === 'ghiaccio');
   return ice.length ? ice : pool;
 }
@@ -173,7 +177,7 @@ export function buildEncounter(nodeType: MapNodeType, wave: number, nodeId: numb
       const pool = wildPool(level);
       result = { enemies: [spawn(pick(pool), level), spawn(pick(pool), Math.max(3, level - 1))], catchable: true, kind: 'wild', encounter: 'double' };
     } else {
-      const pool = seasonalPool(wildPool(level), opts);
+      const pool = seasonalPool(wildPool(level), wave, opts);
       const jitter = Math.floor(Math.random() * 3) - 1;
       result = { enemies: [spawn(pick(pool), Math.max(2, level + jitter))], catchable: true, kind: 'wild', encounter: 'wild' };
     }

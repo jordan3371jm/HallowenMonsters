@@ -141,7 +141,10 @@ Variabili utili:
 - `SCALE`: prova una difficoltà diversa senza toccare il gioco. Moltiplica la parte sopra 1 della tabella `WAVE_SCALING` in `src/battle/encounters.ts` (per esempio `SCALE=1.2` = aumenti per ondata più forti del 20%).
 - `SHARE`: EXP alla panchina (0.35 di base).
 - `DEATHS=1`: stampa le sconfitte delle prime 10 ondate (ondata, tappa, tipo di lotta, squadra e nemici).
+- `XMAS=1`: gioca con l'evento Natale Stregato (nemici addobbati, selvatici di Ghiaccio e Notte Gelida dall'ondata 3).
 
 Anche `npx tsx autopilot-sim.ts` funziona, senza compilare prima.
 
 Risultato con la 2.6.0 (200 partite, senza Meta Negozio): ondata media 20, 6% di sconfitte nelle ondate 1-5, quasi tutte le altre tra l'ondata 11 e la 30.
+
+Risultato con la 2.8.1 (1200 partite, senza Meta Negozio): ondata mediana 20 (p25 19, p75 21), 7,8% di sconfitte nelle ondate 1-5, `stuck` e `invalid` a 0. Con `XMAS=1` (800 partite) l'ondata mediana resta 20 e le sconfitte nelle ondate 1-5 sono il 9,1%.

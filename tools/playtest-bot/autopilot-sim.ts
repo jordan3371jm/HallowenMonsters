@@ -1,5 +1,5 @@
 import { resolveTurn, createBattleState, cleanupAfterBattle, expForLevel } from '../../halloween-monsters-playgama/src/battle/engine';
-import { buildEncounter } from '../../halloween-monsters-playgama/src/battle/encounters';
+import { buildEncounter, XMAS_EFFECTS_FROM_WAVE } from '../../halloween-monsters-playgama/src/battle/encounters';
 import { starters } from '../../halloween-monsters-playgama/src/data/monsters';
 import { defaultItems, shopPrices } from '../../halloween-monsters-playgama/src/data/items';
 import { chooseBattleAction, chooseForcedSwitch, chooseMoveIndex, chooseMoveToForget, chooseNode, chooseStarter, planShop, chooseLeadIndex } from '../../halloween-monsters-playgama/src/autopilot';
@@ -9,6 +9,8 @@ import { generateMap, stepOf } from '../../halloween-monsters-playgama/src/map';
 if (process.env.SCALE) (globalThis as any).__HM_SCALE = process.env.SCALE;
 const cfg = { lang: 'en' as const, lifestealBonus: 0, captureBonus: 0, expMult: 1, benchShare: Number(process.env.SHARE || 0.35), autoNet: false };
 const genMap = (wave: number) => generateMap(wave);
+// XMAS=1: evento Natale Stregato (nemici addobbati, più mostri Ghiaccio, Notte Gelida)
+const XMAS = process.env.XMAS === '1';
 let stuck = 0, invalid = 0, captures = 0, itemsUsed = 0, switches = 0;
 function runOnce() {
   const pick = [...starters].sort(() => Math.random() - 0.5).slice(0, 3);
@@ -23,8 +25,8 @@ function runOnce() {
       if (type === 'shop') { map[node].completed = true; for (const id of planShop(items, candies, wave, team.length, () => 5)) { items.find((i: any) => i.id === id).quantity++; candies -= shopPrices.find(p => p.id === id)!.cost; } continue; }
       if (type === 'event') { map[node].completed = true; candies += 20; continue; }
       if (type === 'rest') { map[node].completed = true; team.forEach((m: any) => { m.stats.hp = m.stats.hp > 0 ? Math.min(m.stats.maxHp, m.stats.hp + Math.ceil(m.stats.maxHp * .5)) : Math.max(1, Math.floor(m.stats.maxHp * .25)); m.status = []; m.statusTurns = {}; m.moves.forEach((mv: any) => mv.pp = Math.min(mv.maxPp, mv.pp + 5)); }); continue; }
-      const enc = buildEncounter(type, wave, stepOf(map[node]));
-      let s = createBattleState({ team, enemies: enc.enemies, active: Math.max(0, team.findIndex((m: any) => m.stats.hp > 0)), weather: 'normale', catchable: enc.catchable, kind: enc.kind, items });
+      const enc = buildEncounter(type, wave, stepOf(map[node]), { christmas: XMAS });
+      let s = createBattleState({ team, enemies: enc.enemies, active: Math.max(0, team.findIndex((m: any) => m.stats.hp > 0)), weather: XMAS && wave >= XMAS_EFFECTS_FROM_WAVE && Math.random() < 0.25 ? 'notte_gelida' : 'normale', catchable: enc.catchable, kind: enc.kind, items });
       const mem = { switchesLeft: 2 }; let out = 'continue', guard = 0;
       while (guard++ < 300) {
         const a = chooseBattleAction(s, cfg, mem);

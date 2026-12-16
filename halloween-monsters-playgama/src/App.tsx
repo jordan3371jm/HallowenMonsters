@@ -26,7 +26,7 @@ import {
 import { ScreenTransition } from './components/BattleAnimations';
 import BattleScreen, { type BattleFinish, type BattleRewards } from './battle/BattleScreen';
 import { createBattleState, cleanupAfterBattle, expForLevel, raiseToLevel, type BattleConfig, type BattleState, type Outcome, type TurnStats } from './battle/engine';
-import { buildEncounter, FINAL_WAVE, type EncounterKind } from './battle/encounters';
+import { buildEncounter, FINAL_WAVE, XMAS_EFFECTS_FROM_WAVE, type EncounterKind } from './battle/encounters';
 import { generateMap, MAP_STEPS, stepOf, stepsCompleted } from './map';
 import { GameSettings, defaultSettings, normalizeSettings } from './settings';
 import { playSfx, setMusic, setAudioSettings, setPlatformAudio, setPlatformPaused, unlockAudio } from './audio';
@@ -761,7 +761,7 @@ export default function App() {
     const wave = current.currentWave;
     const node = current.map[nodeId];
     const enc = buildEncounter(nodeType, wave, node ? stepOf(node) : nodeId, { christmas });
-    const newWeather = getRandomWeather(christmas);
+    const newWeather = getRandomWeather(christmas && wave >= XMAS_EFFECTS_FROM_WAVE);
     const active = Math.max(0, current.team.findIndex(m => m.stats.hp > 0));
     const state = createBattleState({
       team: current.team, enemies: enc.enemies, active, weather: newWeather,
@@ -1626,9 +1626,9 @@ export default function App() {
       {/* Main Content */}
       <div className="relative z-10 flex flex-col items-center w-full max-w-4xl">
         {/* Title Section */}
-        <div className="text-center mb-3 md:mb-6 animate-fade-in-down">
+        <div className="text-center mb-3 [@media(max-height:620px)]:mb-1.5 md:mb-6 animate-fade-in-down">
           {/* Floating Halloween Icons */}
-          <div className="relative mb-2 md:mb-4">
+          <div className="relative mb-2 [@media(max-height:620px)]:mb-1 md:mb-4">
             <div className="absolute -top-2 md:-top-8 -left-2 md:-left-12 text-3xl md:text-4xl animate-float-slow">👻</div>
             <div className="absolute -top-1 md:-top-6 -right-2 md:-right-12 text-3xl md:text-4xl animate-float-slow" style={{ animationDelay: '1s' }}>🦇</div>
             <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}>{christmas ? '⛄' : '🕷️'}</div>
@@ -1640,20 +1640,20 @@ export default function App() {
                 src={getMonsterIconPath('gattojella') || ''}
                 alt=""
                 draggable={false}
-                className="w-12 h-12 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(147,112,219,0.6)]"
+                className="w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(147,112,219,0.6)]"
                 style={{ animationDelay: '1s' }}
               />
               <img
                 src={getMonsterIconPath('sovranozucca') || ''}
                 alt=""
                 draggable={false}
-                className="w-24 h-24 md:w-52 md:h-52 [@media(max-height:760px)]:md:w-32 [@media(max-height:760px)]:md:h-32 object-contain animate-bounce-slow drop-shadow-[0_0_45px_rgba(255,140,0,0.65)]"
+                className="w-24 h-24 [@media(max-height:620px)]:w-14 [@media(max-height:620px)]:h-14 md:w-52 md:h-52 [@media(max-height:760px)]:md:w-32 [@media(max-height:760px)]:md:h-32 object-contain animate-bounce-slow drop-shadow-[0_0_45px_rgba(255,140,0,0.65)]"
               />
               <img
                 src={getMonsterIconPath('criofante') || ''}
                 alt=""
                 draggable={false}
-                className="w-12 h-12 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(135,206,235,0.6)]"
+                className="w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(135,206,235,0.6)]"
                 style={{ animationDelay: '2s' }}
               />
             </div>
@@ -1661,10 +1661,10 @@ export default function App() {
           
           {/* Title with enhanced glow */}
           {/* Logo: lettere colanti con contorno scuro e bagliore (contorno e ombra statici, anima solo la scala) */}
-          <h1 className="title-logo font-spooky text-5xl md:text-8xl [@media(max-height:760px)]:md:text-7xl leading-none mb-0 md:mb-1 animate-title-glow" data-text={t('title.halloween', lang)}>
+          <h1 className="title-logo font-spooky text-5xl [@media(max-height:620px)]:text-4xl md:text-8xl [@media(max-height:760px)]:md:text-7xl leading-none mb-0 md:mb-1 animate-title-glow" data-text={t('title.halloween', lang)}>
             {t('title.halloween', lang)}
           </h1>
-          <h2 className="title-sub text-2xl md:text-5xl [@media(max-height:760px)]:md:text-4xl leading-none mb-2 md:mb-4 tracking-[0.25em] uppercase">
+          <h2 className="title-sub text-2xl [@media(max-height:620px)]:text-xl md:text-5xl [@media(max-height:760px)]:md:text-4xl leading-none mb-2 md:mb-4 tracking-[0.25em] uppercase">
             {t('title.monsters', lang)}
           </h2>
           {christmas ? renderChristmasBanner() : (
@@ -1677,7 +1677,7 @@ export default function App() {
         {savedRun && (
           <button
             onClick={resumeRun}
-            className="relative w-72 md:w-80 px-6 py-3 mb-3 text-lg md:text-2xl font-black text-white rounded-2xl shadow-2xl bg-gradient-to-r from-green-600 to-emerald-700 border-4 border-green-300 animate-fade-in-up"
+            className="relative w-72 max-w-full md:w-80 px-6 py-3 mb-3 text-lg md:text-2xl font-black text-white rounded-2xl shadow-2xl bg-gradient-to-r from-green-600 to-emerald-700 border-4 border-green-300 animate-fade-in-up"
           >
             ▶️ {t('title.continue_run', lang)} · {t('map.wave', lang)} {savedRun.state.currentWave}
           </button>
@@ -1686,7 +1686,7 @@ export default function App() {
         {/* Start Button - Enhanced */}
         <button
           onClick={startNewGame}
-          className="group relative w-72 md:w-80 px-8 py-4 md:py-5 [@media(max-height:760px)]:md:py-3 mb-3 text-2xl md:text-3xl font-black text-white rounded-2xl shadow-2xl transition-all duration-300 hover:scale-110 animate-fade-in-up overflow-hidden"
+          className="group relative w-72 max-w-full md:w-80 px-8 py-4 [@media(max-height:620px)]:py-2 [@media(max-height:620px)]:mb-2 md:py-5 [@media(max-height:760px)]:md:py-3 mb-3 text-2xl md:text-3xl font-black text-white rounded-2xl shadow-2xl transition-all duration-300 hover:scale-110 animate-fade-in-up overflow-hidden"
           style={{ animationDelay: '1.2s' }}
         >
           {/* Button background with gradient */}
@@ -1711,7 +1711,7 @@ export default function App() {
             <button
               onClick={watchAdForCoins}
               disabled={adCoinsLeft <= 0}
-              className="group relative w-72 md:w-80 mb-4 px-4 py-2.5 rounded-2xl font-black text-white shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 overflow-hidden animate-fade-in-up"
+              className="group relative w-72 max-w-full md:w-80 mb-4 [@media(max-height:620px)]:mb-2 px-4 py-2.5 [@media(max-height:620px)]:py-1.5 rounded-2xl font-black text-white shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 overflow-hidden animate-fade-in-up"
               style={{ animationDelay: '1.3s' }}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-yellow-600 via-amber-500 to-yellow-600 group-hover:from-yellow-500 group-hover:via-amber-400 group-hover:to-yellow-500 transition-all duration-300" />
@@ -1731,7 +1731,7 @@ export default function App() {
         })()}
 
         {/* Menu Buttons Grid */}
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3 w-full max-w-4xl mb-4 animate-fade-in-up" style={{ animationDelay: '1.4s' }}>
+        <div className="flex flex-wrap justify-center gap-2 md:gap-3 w-full max-w-4xl mb-4 animate-fade-in-up" style={{ animationDelay: '1.4s' }}>
           {([
             {
               key: 'meta_shop',
@@ -1815,13 +1815,13 @@ export default function App() {
             <button
               key={btn.key}
               onClick={btn.onClick}
-              className="group relative px-1.5 py-2 md:px-3 md:py-3 min-h-[64px] text-base md:text-lg font-bold text-white rounded-xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 overflow-hidden touch-manipulation"
+              className="group relative basis-[calc((100%-1rem)/3)] md:basis-[calc((100%-3.75rem)/6)] grow-0 shrink-0 px-1.5 py-2 [@media(max-height:620px)]:py-1 md:px-3 md:py-3 min-h-[64px] [@media(max-height:620px)]:min-h-[50px] text-base md:text-lg font-bold text-white rounded-xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 overflow-hidden touch-manipulation"
             >
               <div className={`absolute inset-0 bg-gradient-to-br ${btn.gradient} transition-all`} />
               <div className={`absolute inset-0 rounded-xl border-2 ${btn.border} transition-all`} style={{ boxShadow: `0 0 20px ${btn.glow}` }} />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
               <span className="relative z-10 flex flex-col items-center justify-center gap-1.5">
-                <span className="flex items-center justify-center w-9 h-9 md:w-11 md:h-11 rounded-full bg-black/30 border border-white/20 shadow-inner">
+                <span className="flex items-center justify-center w-9 h-9 [@media(max-height:620px)]:w-7 [@media(max-height:620px)]:h-7 md:w-11 md:h-11 rounded-full bg-black/30 border border-white/20 shadow-inner">
                   {btn.icon}
                 </span>
                 <span className="text-[11px] md:text-sm leading-tight">{btn.label}</span>
@@ -1905,7 +1905,7 @@ export default function App() {
     const activeBonuses = persistentData.upgrades.filter(u => u.purchased || (u.currentLevel || 0) > 0);
 
     return (
-      <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-gradient-to-b from-purple-950 via-gray-900 to-black p-4">
+      <div className={`relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-gradient-to-b from-purple-950 via-gray-900 to-black p-4 ${settings.autopilot ? 'pt-16' : ''}`}>
         {/* Particelle fluttuanti */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {particles.map((particle, i) => (
@@ -2035,7 +2035,7 @@ export default function App() {
           {/* Medaglione del nodo */}
           <span
             className={`relative flex items-center justify-center rounded-full border-2 transition-all duration-300 ${
-              isGym ? 'w-14 h-14 md:w-[72px] md:h-[72px] text-2xl md:text-3xl' : 'w-12 h-12 md:w-16 md:h-16 text-xl md:text-2xl'
+              isGym ? 'w-12 h-12 min-[340px]:w-14 min-[340px]:h-14 md:w-[72px] md:h-[72px] text-xl min-[340px]:text-2xl md:text-3xl' : 'w-10 h-10 min-[340px]:w-12 min-[340px]:h-12 md:w-16 md:h-16 text-lg min-[340px]:text-xl md:text-2xl'
             } ${
               node.completed
                 ? 'border-green-500/60 bg-gradient-to-b from-gray-700 to-gray-900 opacity-70'
@@ -2053,7 +2053,7 @@ export default function App() {
               <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-orange-400 text-xs animate-bounce" aria-hidden="true">📍</span>
             )}
           </span>
-          <span className={`text-[10px] md:text-xs font-bold leading-none ${node.completed ? 'text-green-400/80' : isAccessible ? st.text : 'text-gray-400/70'}`}>
+          <span className={`text-[9px] min-[340px]:text-[10px] md:text-xs font-bold leading-none ${node.completed ? 'text-green-400/80' : isAccessible ? st.text : 'text-gray-400/70'}`}>
             {t(`map.${node.type}`, lang)}
           </span>
         </button>
@@ -2195,7 +2195,7 @@ export default function App() {
           </div>
 
           {/* Percorso della wave */}
-          <div className="map-board rounded-2xl p-4 md:p-6 lg:col-start-1 lg:row-start-1 lg:row-span-3 border border-purple-600/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
+          <div className="map-board rounded-2xl p-2 min-[340px]:p-4 md:p-6 lg:col-start-1 lg:row-start-1 lg:row-span-3 border border-purple-600/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
             <h3 className="text-base md:text-xl font-black text-center mb-4 md:mb-6 tracking-wide">
               <span
                 style={{
@@ -2312,14 +2312,14 @@ export default function App() {
     ];
     const catOf = (id: string) => defaultItems.find(i => i.id === id)?.category ?? 'tool';
     return (
-      <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-[#1d0b2e] via-[#0f0618] to-black p-3 md:p-5">
+      <div className={`min-h-screen relative overflow-hidden bg-gradient-to-b from-[#1d0b2e] via-[#0f0618] to-black p-3 md:p-5 ${settings.autopilot ? 'pt-16 md:pt-16' : ''}`}>
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-[520px] h-[260px] bg-emerald-500/10 rounded-full blur-3xl" />
           <div className="absolute bottom-0 -left-20 w-72 h-72 bg-orange-600/10 rounded-full blur-3xl" />
         </div>
         <div className="relative max-w-3xl mx-auto">
           {/* Intestazione fissa: titolo, dolcetti, ritorno alla mappa */}
-          <div className="sticky top-0 z-20 -mx-3 md:mx-0 px-3 md:px-4 py-2.5 mb-3 md:mb-4 md:rounded-2xl bg-[#140821]/95 border-b md:border border-emerald-500/40 shadow-lg shadow-black/40 flex items-center gap-3">
+          <div className={`sticky ${settings.autopilot ? 'top-14' : 'top-0'} z-20 -mx-3 md:mx-0 px-3 md:px-4 py-2.5 mb-3 md:mb-4 md:rounded-2xl bg-[#140821]/95 border-b md:border border-emerald-500/40 shadow-lg shadow-black/40 flex items-center gap-3`}>
             <h2 className="flex-1 text-xl md:text-3xl text-emerald-300 leading-tight" style={{ textShadow: '0 2px 0 #052e1c, 0 0 14px rgba(52,211,153,.45)' }}>{t('shop.title', lang)}</h2>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/80 border border-amber-400/60 text-amber-200 font-black text-sm md:text-base">🍬 {gameState.candies}</span>
             <button onClick={() => { playSfx('ui_back'); returnToMap(); }} className="px-3 md:px-4 py-2 min-h-[40px] rounded-xl bg-gradient-to-b from-orange-500 to-orange-700 border-2 border-orange-300 text-white text-sm md:text-base shadow-md">
@@ -2382,7 +2382,7 @@ export default function App() {
     const icon = lead ? lead[1] : isRest ? '🔥' : eventIcon;
     const lines = lead ? [raw[0].slice(lead[0].length), ...raw.slice(1)] : raw;
     return (
-      <div className={`event-scene ${isRest ? 'event-rest' : 'event-mystic'} min-h-screen relative overflow-hidden p-3 md:p-4 flex items-center justify-center`}>
+      <div className={`event-scene ${isRest ? 'event-rest' : 'event-mystic'} min-h-screen relative overflow-hidden p-3 md:p-4 ${settings.autopilot ? 'pt-16 md:pt-16' : ''} flex items-center justify-center`}>
         {renderSnow()}
         <div className="event-card relative max-w-md w-full text-center rounded-3xl px-5 pt-14 pb-6 md:px-8 md:pb-8 animate-fade-in-up">
           {/* Medaglione con l'icona dell'evento, a cavallo del bordo */}
@@ -2698,7 +2698,7 @@ export default function App() {
                   role="tab"
                   aria-selected={challengeTab === period}
                   onClick={() => setChallengeTab(period)}
-                  className={`relative px-2 py-3 min-h-[44px] rounded-lg border font-bold text-sm md:text-base transition-colors ${
+                  className={`relative min-w-0 px-1 sm:px-2 py-3 min-h-[44px] rounded-lg border font-bold text-xs min-[360px]:text-sm md:text-base leading-tight [overflow-wrap:anywhere] transition-colors ${
                     challengeTab === period
                       ? 'bg-blue-700 border-blue-400 text-white'
                       : 'bg-gray-900 border-gray-700 text-gray-300 hover:bg-gray-800'
