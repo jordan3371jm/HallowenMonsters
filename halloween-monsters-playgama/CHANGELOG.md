@@ -1,3 +1,10 @@
+# Halloween Monsters — versione 2.9.1
+
+## Correzioni dal QA Playgama
+- **Pubblicità premiate non supportate:** dove la piattaforma non offre le pubblicità premiate il pulsante "Monete Gratis" sparisce dal titolo e dal Meta Negozio (il QA lo segnalava come annuncio non disponibile ma visibile). La cura della squadra sulla mappa resta disponibile, sempre 2 volte per ondata, ma senza annuncio.
+- **Continua partita:** il pulsante usava ancora l'emoji ▶️; ora ha l'icona disegnata.
+- **Impostazioni:** in inglese il titolo diceva "Language / Language"; ora la seconda parte compare solo nelle altre lingue.
+
 # Halloween Monsters — versione 2.9.0
 
 ## Icone disegnate al posto delle emoji

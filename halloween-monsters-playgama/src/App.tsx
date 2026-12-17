@@ -1298,6 +1298,9 @@ export default function App() {
       showToast(t('map.no_more_heals', lang));
       return;
     }
+    // Dove la piattaforma non supporta le pubblicità premiate la cura resta
+    // disponibile (sempre 2 per ondata) ma senza annuncio.
+    if (!isRewardedAvailable()) { grantAdReward('heal'); return; }
     setAdOffer('heal');
   };
 
@@ -1333,7 +1336,7 @@ export default function App() {
   };
 
   const watchAdForCoins = () => {
-    if (getAdCoinsLeft(persistentData) <= 0) return;
+    if (getAdCoinsLeft(persistentData) <= 0 || !isRewardedAvailable()) return;
     setAdOffer('coins');
   };
 
@@ -1343,6 +1346,10 @@ export default function App() {
     const ok = await runRewardedAd(offer);
     if (!ok) return;
     setAdOffer(null);
+    grantAdReward(offer);
+  };
+
+  function grantAdReward(offer: keyof typeof AD_PLACEMENTS) {
     playSfx('coin');
     if (offer === 'coins') {
       const today = new Date().toDateString();
@@ -1370,7 +1377,7 @@ export default function App() {
     } else if (offer === 'revive') {
       reviveStrongest('ad');
     }
-  };
+  }
 
   // Resuscita il mostro esausto di livello più alto e torna alla mappa
   const reviveStrongest = (source: 'ad' | 'amulet') => {
@@ -1682,7 +1689,7 @@ export default function App() {
             onClick={resumeRun}
             className="relative w-72 max-w-full md:w-80 px-6 py-3 mb-3 text-lg md:text-2xl font-black text-white rounded-2xl shadow-2xl bg-gradient-to-r from-green-600 to-emerald-700 border-4 border-green-300 animate-fade-in-up"
           >
-            ▶️ {t('title.continue_run', lang)} · {t('map.wave', lang)} {savedRun.state.currentWave}
+            <GIcon name="play" /> {t('title.continue_run', lang)} · {t('map.wave', lang)} {savedRun.state.currentWave}
           </button>
         )}
 
@@ -1708,7 +1715,7 @@ export default function App() {
         </button>
         
         {/* Pulsante Monete Gratis (pubblicita' premiata) */}
-        {(() => {
+        {isRewardedAvailable() && (() => {
           const adCoinsLeft = getAdCoinsLeft(persistentData);
           return (
             <button
@@ -2861,7 +2868,7 @@ export default function App() {
               persistentData={persistentData}
               lang={lang}
               onPurchase={purchaseUpgrade}
-              onWatchAdForCoins={watchAdForCoins}
+              onWatchAdForCoins={isRewardedAvailable() ? watchAdForCoins : undefined}
               adCoinsLeft={getAdCoinsLeft(persistentData)}
               adCoinsReward={AD_COINS_REWARD}
               onBack={() => {

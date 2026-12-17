@@ -11,7 +11,8 @@ interface MetaShopProps {
   lang: Language;
   onPurchase: (upgradeId: string) => void;
   onBack: () => void;
-  onWatchAdForCoins: () => void;
+  /** Assente dove le pubblicità premiate non sono supportate. */
+  onWatchAdForCoins?: () => void;
   adCoinsLeft: number;
   adCoinsReward: number;
 }
@@ -48,14 +49,14 @@ export default function MetaShop({ persistentData, lang, onPurchase, onBack, onW
             <div className="text-yellow-400 font-bold text-lg md:text-xl flex items-center gap-2">
               <CoinIcon size={26} /> {persistentData.cursedCoins} {t('metashop.cursed_coins', lang)}
             </div>
-            <button
+            {onWatchAdForCoins && <button
               onClick={onWatchAdForCoins}
               disabled={adCoinsLeft <= 0}
               className="px-4 py-2 min-h-[44px] bg-gradient-to-r from-yellow-600 to-amber-600 text-white font-bold rounded-lg border-2 border-yellow-400 hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-sm md:text-base inline-flex items-center gap-2 touch-manipulation"
               title={adCoinsLeft <= 0 ? t('ad.coins_limit', lang) : undefined}
             >
               <FilmIcon size={22} /> {t('title.free_coins', lang)} +{adCoinsReward} ({adCoinsLeft > 0 ? `${adCoinsLeft} ${t('ad.coins_left', lang)}` : t('ad.coins_limit', lang)})
-            </button>
+            </button>}
           </div>
           <div className="text-gray-400 text-xs md:text-sm mt-2 text-right">
             {t('metashop.total_runs', lang)}: {persistentData.totalRuns} | {t('metashop.best_wave', lang)}: {persistentData.bestWave}

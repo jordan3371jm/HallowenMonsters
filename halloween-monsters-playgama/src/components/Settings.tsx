@@ -118,7 +118,7 @@ export default function Settings({ lang, settings, onChange, onLangChange, onBac
             </button>
           </div>
 
-          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3"><GIcon name="globe" /> {tx.language} / Language</h2>
+          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3"><GIcon name="globe" /> {tx.language}{lang !== 'en' && ' / Language'}</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-6">
             {(Object.keys(languageNames) as Language[]).map(code => (
               <button
