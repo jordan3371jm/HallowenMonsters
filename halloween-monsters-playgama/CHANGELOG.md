@@ -1,3 +1,15 @@
+# Halloween Monsters — versione 2.9.0
+
+## Icone disegnate al posto delle emoji
+Le emoji cambiavano aspetto da un sistema all'altro (e alcune su Windows non si vedevano) e il requisito 4.3.2 di Playgama chiede di non usarle come icone. Ora il gioco ha un set di 95 icone disegnate in SVG, con contorno scuro e colori pieni, nello stile della moneta e dei pulsanti già presenti (`src/icons/gameIcons.ts`).
+
+- **Mappa:** selvatico (fantasma), allenatore (cappello da strega), negozio (pozione), evento (punto di domanda, pacco regalo a Natale), capopalestra (spade), falò (fuoco), segnaposto della tappa attuale.
+- **Oggetti:** ogni oggetto ha la sua icona; le tre pozioni di sangue hanno colori diversi (rossa, cremisi, viola). Valgono in Bottega, inventario, borsa della battaglia e lancio della cattura.
+- **Battaglia:** comandi Lotta, Borsa, Mostri, Fuga; schede della borsa; meteo; mostri cromatici e addobbati; ricompense; pipistrelli sullo sfondo.
+- **Menu:** Meta Negozio (categorie e potenziamenti), Impostazioni (le bandiere delle lingue sono diventate sigle, EN, IT...), Statistiche, Risultati, Obiettivi, classifica (medaglie d'oro, d'argento e di bronzo), negozio, pubblicità premiate, sconfitta, vittoria finale, autopilota.
+- **Natale:** fiocchi di neve, albero, regalo, pupazzo di neve e le icone degli eventi di festa.
+- **Messaggi ed eventi:** l'emoji all'inizio di un messaggio diventa la stessa icona disegnata; i testi tradotti non mostrano più emoji.
+
 # Halloween Monsters — versione 2.8.2
 
 - **Natale Stregato fino al 10 gennaio** (prima finiva il 6). La Befana resta il 6 gennaio con il suo regalo da 250 Monete Maledette; dal 7 al 10 il riquadro dell'evento dice "Neve stregata fino al 10 gennaio" e i regali giornalieri continuano.

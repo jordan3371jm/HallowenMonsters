@@ -32,6 +32,8 @@ import { GameSettings, defaultSettings, normalizeSettings } from './settings';
 import { playSfx, setMusic, setAudioSettings, setPlatformAudio, setPlatformPaused, unlockAudio } from './audio';
 import { TypeBadge } from './components/TypeIcons';
 import { setPerfActive } from './perf';
+import { GIcon, Emo, ItemIcon, IconText } from './components/GameIcon';
+import type { IconName } from './icons/gameIcons';
 import {
   isChristmasActive, canOpenGiftToday, giftReward, giftDayOf, giftsOpenedThisEdition, daysToChristmas, dayKey,
   FESTIVE_CANDY_MULT, FESTIVE_COIN_BONUS,
@@ -677,13 +679,12 @@ export default function App() {
       delay: -Math.random() * 14,
       duration: 9 + Math.random() * 9,
       size: 10 + Math.random() * 12,
-      glyph: i % 3 === 0 ? '❅' : '❄',
     }))
   );
   const renderSnow = () => (christmas && settings.animations ? (
     <div className="xmas-snow" aria-hidden="true">
       {snowflakes.map((f, i) => (
-        <span key={i} className="xmas-flake" style={{ left: `${f.left}%`, fontSize: f.size, animationDelay: `${f.delay}s`, animationDuration: `${f.duration}s` }}>{f.glyph}</span>
+        <span key={i} className="xmas-flake" style={{ left: `${f.left}%`, fontSize: f.size, animationDelay: `${f.delay}s`, animationDuration: `${f.duration}s` }}><GIcon name="snowflake" size="1em" /></span>
       ))}
     </div>
   ) : null);
@@ -1460,15 +1461,15 @@ export default function App() {
       <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" style={{ paddingTop: 'max(1rem, var(--safe-t))', paddingBottom: 'max(1rem, var(--safe-b))' }} role="dialog" aria-modal="true">
         <div className="relative bg-gradient-to-b from-purple-900 to-[#12061f] rounded-2xl p-5 max-w-md w-full max-h-full overflow-y-auto border-2 border-yellow-400/70 text-center">
           <button onClick={() => setStoreOpen(false)} aria-label="✕" className="absolute top-2 right-2 w-10 h-10 rounded-full bg-black/40 text-white text-lg">✕</button>
-          <h3 className="text-2xl font-black text-yellow-300 mb-4">🛒 {t('store.title', lang)}</h3>
+          <h3 className="text-2xl font-black text-yellow-300 mb-4"><GIcon name="cart" /> {t('store.title', lang)}</h3>
           <div className="flex flex-col gap-2">
             {STORE_PRODUCTS.map(p => {
               const price = storeCatalog.find(c => c.id === p.id)?.price;
               const isOwned = p.permanent && owned.includes(p.id);
-              const desc = p.id === 'starter_pack' ? t('store.starter_pack_desc', lang) : p.id === 'double_coins' ? t('store.double_coins_desc', lang) : `🪙 +${p.coins}`;
+              const desc = p.id === 'starter_pack' ? t('store.starter_pack_desc', lang) : p.id === 'double_coins' ? t('store.double_coins_desc', lang) : <><GIcon name="coin" /> +{p.coins}</>;
               return (
                 <div key={p.id} className="flex items-center gap-3 bg-black/30 rounded-xl p-3 border border-purple-500/40 text-left">
-                  <span className="text-3xl">{p.emoji}</span>
+                  <Emo e={p.emoji} size={34} />
                   <div className="flex-1 min-w-0">
                     <div className="font-black text-white">{t(`store.${p.id}`, lang)}</div>
                     <div className="text-xs text-purple-200">{desc}</div>
@@ -1493,13 +1494,13 @@ export default function App() {
       <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" style={{ paddingTop: 'max(1rem, var(--safe-t))', paddingBottom: 'max(1rem, var(--safe-b))' }} role="dialog" aria-modal="true">
         <div className="relative bg-gradient-to-b from-purple-900 to-[#12061f] rounded-2xl p-5 max-w-md w-full max-h-full overflow-y-auto border-2 border-orange-400/70 text-center">
           <button onClick={() => setBoardOpen(false)} aria-label="✕" className="absolute top-2 right-2 w-10 h-10 rounded-full bg-black/40 text-white text-lg">✕</button>
-          <h3 className="text-2xl font-black text-orange-300 mb-3">🏆 {t('leaderboard.title', lang)}</h3>
+          <h3 className="text-2xl font-black text-orange-300 mb-3"><GIcon name="medal" /> {t('leaderboard.title', lang)}</h3>
           <p className="text-purple-200 font-bold mb-3">{t('leaderboard.best_wave', lang)}</p>
-          {boardEntries === null ? <p className="text-purple-200">⏳</p> : boardEntries.length === 0 ? <p className="text-purple-200">{t('leaderboard.empty', lang)}</p> : (
+          {boardEntries === null ? <p className="text-purple-200"><GIcon name="hourglass" size={28} /></p> : boardEntries.length === 0 ? <p className="text-purple-200">{t('leaderboard.empty', lang)}</p> : (
             <ol className="flex flex-col gap-1 text-left">
               {boardEntries.slice(0, 20).map(e => (
                 <li key={e.id + e.rank} className="flex items-center gap-2 bg-black/30 rounded-lg px-3 py-2">
-                  <span className="w-8 font-black text-yellow-300">{e.rank <= 3 ? ['🥇', '🥈', '🥉'][e.rank - 1] : `#${e.rank}`}</span>
+                  <span className="w-8 font-black text-yellow-300">{e.rank <= 3 ? <GIcon name={(['medal_gold', 'medal_silver', 'medal_bronze'] as const)[e.rank - 1]} size={24} /> : `#${e.rank}`}</span>
                   <span className="flex-1 truncate text-white">{e.name}</span>
                   <span className="font-black text-orange-300">{e.score}</span>
                 </li>
@@ -1517,11 +1518,11 @@ export default function App() {
       <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" style={{ paddingTop: 'max(1rem, var(--safe-t))', paddingBottom: 'max(1rem, var(--safe-b))' }} role="dialog" aria-modal="true">
         <div className="relative bg-gradient-to-b from-orange-700 to-[#12061f] rounded-2xl p-6 max-w-md w-full border-2 border-yellow-300 shadow-2xl shadow-orange-500/40 text-center">
           <button onClick={() => setFinalVictory(false)} aria-label={t('final.endless', lang)} className="absolute top-2 right-2 w-10 h-10 rounded-full bg-black/40 text-white text-lg">✕</button>
-          <div className="text-6xl mb-2">👑🎃</div>
+          <div className="flex justify-center gap-1 mb-2"><GIcon name="crown" size={56} /><GIcon name="pumpkin" size={56} /></div>
           <h3 className="text-3xl font-black text-yellow-300 mb-2">{t('final.title', lang)}</h3>
           <p className="text-orange-100 mb-3">{t('final.text', lang)}</p>
-          <p className="text-yellow-300 text-2xl font-black mb-5">{t('final.reward', lang)}: 🪙 +{FINAL_REWARD}</p>
-          <button onClick={() => setFinalVictory(false)} className="w-full px-6 py-4 bg-gradient-to-b from-green-500 to-green-700 text-white text-xl font-black rounded-xl border-2 border-green-300">♾️ {t('final.endless', lang)}</button>
+          <p className="text-yellow-300 text-2xl font-black mb-5">{t('final.reward', lang)}: <GIcon name="coin" /> +{FINAL_REWARD}</p>
+          <button onClick={() => setFinalVictory(false)} className="w-full px-6 py-4 bg-gradient-to-b from-green-500 to-green-700 text-white text-xl font-black rounded-xl border-2 border-green-300"><GIcon name="infinity" /> {t('final.endless', lang)}</button>
           <button onClick={() => { setFinalVictory(false); endRun(); setGameState(prev => ({ ...prev, phase: 'title' })); }} className="w-full mt-3 px-6 py-3 bg-gray-700 text-white rounded-xl">{t('final.end', lang)}</button>
         </div>
       </div>
@@ -1530,7 +1531,7 @@ export default function App() {
 
   const renderAdModal = () => {
     if (!adOffer) return null;
-    const title = adOffer === 'heal' ? `💚 ${t('ad.heal_team', lang)}` : adOffer === 'coins' ? `🪙 ${t('ad.earn_coins', lang)}` : `✨ ${t('ad.revive_monster', lang)}`;
+    const title = <><GIcon name={adOffer === 'heal' ? 'heart_green' : adOffer === 'coins' ? 'coin' : 'sparkle'} /> {adOffer === 'heal' ? t('ad.heal_team', lang) : adOffer === 'coins' ? t('ad.earn_coins', lang) : t('ad.revive_monster', lang)}</>;
     const text = adOffer === 'heal' ? t('ad.offer_heal', lang) : adOffer === 'coins' ? t('ad.to_coins', lang) : t('ad.offer_revive', lang);
     return (
       <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" style={{ paddingTop: "max(1rem, var(--safe-t))", paddingBottom: "max(1rem, var(--safe-b))" }} role="dialog" aria-modal="true">
@@ -1542,14 +1543,14 @@ export default function App() {
           >✕</button>
           <h3 className="text-2xl font-black text-orange-300 mb-3">{title}</h3>
           <p className="text-purple-100 mb-2">{text}</p>
-          {adOffer === 'coins' && <p className="text-yellow-300 text-3xl font-black mb-2">🪙 +{AD_COINS_REWARD}</p>}
-          <p className="text-xs text-purple-300/80 mb-5">📺 {t('ad.one_ad', lang)}</p>
+          {adOffer === 'coins' && <p className="text-yellow-300 text-3xl font-black mb-2"><GIcon name="coin" /> +{AD_COINS_REWARD}</p>}
+          <p className="text-xs text-purple-300/80 mb-5"><GIcon name="tv" /> {t('ad.one_ad', lang)}</p>
           <button
             onClick={acceptAdOffer}
             disabled={adLoading}
             className="w-full px-6 py-4 bg-gradient-to-b from-green-500 to-green-700 text-white text-xl font-black rounded-xl border-2 border-green-300 shadow-lg shadow-green-500/30 active:translate-y-0.5 disabled:opacity-60"
           >
-            {adLoading ? `⏳ ${t('ad.loading', lang)}` : `▶️ ${t('ad.watch', lang)}`}
+            {adLoading ? <><GIcon name="hourglass" /> {t('ad.loading', lang)}</> : <><GIcon name="play" /> {t('ad.watch', lang)}</>}
           </button>
           <button
             onClick={() => { if (adLoading) cancelRewardedAd(); setAdOffer(null); }}
@@ -1577,7 +1578,7 @@ export default function App() {
     return (
       <div className="mx-auto -mt-1 md:mt-0 mb-2 md:mb-5 [@media(max-height:760px)]:md:mb-3 w-72 md:w-96 flex items-center gap-2 rounded-2xl border-2 border-red-400/70 bg-gradient-to-r from-red-950/85 via-emerald-950/85 to-red-950/85 pl-3 pr-1 py-0.5 md:py-2 shadow-lg shadow-red-900/40 animate-fade-in" style={{ animationDelay: '1s' }}>
         <div className="flex-1 min-w-0 text-left">
-          <p className="text-sm md:text-lg font-black text-red-200 leading-tight truncate" title={countdown}>🎄 {t('xmas.title', lang)}</p>
+          <p className="text-sm md:text-lg font-black text-red-200 leading-tight truncate" title={countdown}><GIcon name="tree" /> {t('xmas.title', lang)}</p>
           <p className="hidden md:block text-xs text-emerald-200/90 leading-tight truncate">{countdown}</p>
           <p className="hidden md:block [@media(max-height:760px)]:md:hidden text-[11px] text-sky-200/80 leading-tight mt-0.5">{t('xmas.perks', lang)}</p>
           <p className="hidden md:block [@media(max-height:760px)]:md:hidden text-[10px] text-red-200/70 leading-tight">{t('xmas.gift_count', lang).replace('{n}', String(giftsOpenedThisEdition(opened, now)))}</p>
@@ -1590,7 +1591,7 @@ export default function App() {
             ? 'bg-gradient-to-r from-red-600 to-red-700 border-yellow-300 text-white hover:scale-105 animate-node-pulse'
             : 'bg-gray-800/70 border-gray-600 text-gray-400 cursor-default'}`}
         >
-          {canOpen ? `🎁 ${t('xmas.gift_short', lang)}` : `✅ ${t('xmas.gift_tomorrow', lang)}`}
+          {canOpen ? <><GIcon name="gift" /> {t('xmas.gift_short', lang)}</> : <><GIcon name="check" /> {t('xmas.gift_tomorrow', lang)}</>}
         </button>
       </div>
     );
@@ -1631,10 +1632,10 @@ export default function App() {
         <div className="text-center mb-3 [@media(max-height:620px)]:mb-1.5 md:mb-6 animate-fade-in-down">
           {/* Floating Halloween Icons */}
           <div className="relative mb-2 [@media(max-height:620px)]:mb-1 md:mb-4">
-            <div className="absolute -top-2 md:-top-8 -left-2 md:-left-12 text-3xl md:text-4xl animate-float-slow">👻</div>
-            <div className="absolute -top-1 md:-top-6 -right-2 md:-right-12 text-3xl md:text-4xl animate-float-slow" style={{ animationDelay: '1s' }}>🦇</div>
-            <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}>{christmas ? '⛄' : '🕷️'}</div>
-            <div className="absolute -bottom-6 -right-8 text-3xl animate-float-slow" style={{ animationDelay: '3s' }}>{christmas ? '🎄' : '💀'}</div>
+            <div className="absolute -top-2 md:-top-8 -left-2 md:-left-12 text-3xl md:text-4xl animate-float-slow"><GIcon name="ghost" size="1em" /></div>
+            <div className="absolute -top-1 md:-top-6 -right-2 md:-right-12 text-3xl md:text-4xl animate-float-slow" style={{ animationDelay: '1s' }}><GIcon name="bat" size="1.2em" /></div>
+            <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}><GIcon name={christmas ? 'snowman' : 'spider'} size="1em" /></div>
+            <div className="absolute -bottom-6 -right-8 text-3xl animate-float-slow" style={{ animationDelay: '3s' }}><GIcon name={christmas ? 'tree' : 'skull'} size="1em" /></div>
 
             {/* Hero: artwork originali dei mostri */}
             <div className="flex items-end justify-center gap-1 md:gap-4">
@@ -1777,7 +1778,7 @@ export default function App() {
               gradient: 'from-orange-600 to-orange-900 group-hover:from-orange-500 group-hover:to-orange-800',
               border: 'border-orange-400 group-hover:border-orange-300',
               glow: 'rgba(249, 115, 22, 0.5)',
-              icon: <span className="text-3xl leading-none">🏆</span>,
+              icon: <GIcon name="medal" size={30} />,
               label: t('leaderboard.title', lang),
               badge: 0,
               onClick: openBoard,
@@ -1788,7 +1789,7 @@ export default function App() {
               gradient: 'from-green-600 to-green-900 group-hover:from-green-500 group-hover:to-green-800',
               border: 'border-green-400 group-hover:border-green-300',
               glow: 'rgba(34, 197, 94, 0.5)',
-              icon: <span className="text-3xl leading-none">🛒</span>,
+              icon: <GIcon name="cart" size={30} />,
               label: t('store.title', lang),
               badge: 0,
               onClick: openStore,
@@ -1862,7 +1863,7 @@ export default function App() {
             </div>
             {persistentData.loginStreak > 0 && (
               <div className="mt-2 text-center">
-                <p className="text-orange-400 text-sm font-bold">🔥 {t('title.login_streak', lang)}: {persistentData.loginStreak}</p>
+                <p className="text-orange-400 text-sm font-bold"><GIcon name="fire" /> {t('title.login_streak', lang)}: {persistentData.loginStreak}</p>
               </div>
             )}
           </div>
@@ -1878,12 +1879,12 @@ export default function App() {
         
         {/* Halloween Icons Row */}
         <div className="flex gap-4 md:gap-6 text-3xl md:text-4xl animate-fade-in" style={{ animationDelay: '2s' }}>
-          <span className="animate-float-slow">💀</span>
-          <span className="animate-float-slow" style={{ animationDelay: '0.5s' }}>🧛</span>
-          <span className="animate-float-slow" style={{ animationDelay: '1s' }}>👻</span>
-          <span className="animate-float-slow" style={{ animationDelay: '1.5s' }}>🕷️</span>
-          <span className="animate-float-slow" style={{ animationDelay: '2s' }}>🦇</span>
-          <span className="animate-float-slow" style={{ animationDelay: '2.5s' }}>⚰️</span>
+          <span className="animate-float-slow"><GIcon name="skull" size="1em" /></span>
+          <span className="animate-float-slow" style={{ animationDelay: '0.5s' }}><GIcon name="witch" size="1em" /></span>
+          <span className="animate-float-slow" style={{ animationDelay: '1s' }}><GIcon name="ghost" size="1em" /></span>
+          <span className="animate-float-slow" style={{ animationDelay: '1.5s' }}><GIcon name="spider" size="1em" /></span>
+          <span className="animate-float-slow" style={{ animationDelay: '2s' }}><GIcon name="bat" size="1em" /></span>
+          <span className="animate-float-slow" style={{ animationDelay: '2.5s' }}><GIcon name="coffin" size="1em" /></span>
         </div>
       </div>
     </div>
@@ -1933,7 +1934,7 @@ export default function App() {
 
           {activeBonuses.length > 0 && (
             <div className="mb-4 md:mb-6 px-4 py-2 bg-purple-900/40 border border-purple-600/60 rounded-full text-xs md:text-sm text-purple-200 animate-fade-in" style={{ animationDelay: '0.3s' }}>
-              ✨ {activeBonuses.length} {t('starter.run_bonuses', lang)}: {activeBonuses.map(u => u.emoji).join(' ')}
+              <GIcon name="sparkle" /> {activeBonuses.length} {t('starter.run_bonuses', lang)}: {activeBonuses.map(u => <Emo key={u.id} e={u.emoji} className="mx-0.5" />)}
             </div>
           )}
 
@@ -1967,7 +1968,7 @@ export default function App() {
                   ))}
                 </div>
                 <div className="mt-3 text-xs text-yellow-300 bg-yellow-900/20 rounded-lg p-2 border border-yellow-700/40">
-                  <p className="font-bold">✨ {tAbilityName(monster.ability, lang)}</p>
+                  <p className="font-bold"><GIcon name="sparkle" /> {tAbilityName(monster.ability, lang)}</p>
                   <p className="text-gray-400">{tAbilityDesc(monster.ability, lang)}</p>
                 </div>
                 <div className="mt-2 text-xs text-purple-300">
@@ -1999,18 +2000,18 @@ export default function App() {
     const totalNodes = MAP_STEPS;
 
     // Stile dei tipi di nodo: colore, gradiente e icona
-    const nodeStyle: Record<MapNodeType, { emoji: string; ring: string; bg: string; text: string; glow: string }> = {
-      wild:       { emoji: '👻', ring: 'border-violet-400',  bg: 'from-violet-600 to-purple-900',  text: 'text-violet-300', glow: 'rgba(167,139,250,0.55)' },
-      trainer:    { emoji: '🧙', ring: 'border-sky-400',     bg: 'from-sky-600 to-blue-900',       text: 'text-sky-300',    glow: 'rgba(56,189,248,0.55)' },
-      shop:       { emoji: '⚗️', ring: 'border-emerald-400', bg: 'from-emerald-600 to-green-900',  text: 'text-emerald-300',glow: 'rgba(52,211,153,0.55)' },
-      event:      { emoji: '❓', ring: 'border-fuchsia-400', bg: 'from-fuchsia-600 to-purple-900', text: 'text-fuchsia-300',glow: 'rgba(232,121,249,0.55)' },
-      gym_leader: { emoji: '⚔️', ring: 'border-amber-400',   bg: 'from-orange-600 to-red-900',     text: 'text-amber-300',  glow: 'rgba(251,146,60,0.7)' },
-      rest:       { emoji: '🔥', ring: 'border-rose-400',    bg: 'from-rose-600 to-orange-900',    text: 'text-rose-300',   glow: 'rgba(251,113,133,0.6)' },
+    const nodeStyle: Record<MapNodeType, { icon: IconName; ring: string; bg: string; text: string; glow: string }> = {
+      wild:       { icon: 'ghost', ring: 'border-violet-400',  bg: 'from-violet-600 to-purple-900',  text: 'text-violet-300', glow: 'rgba(167,139,250,0.55)' },
+      trainer:    { icon: 'witch', ring: 'border-sky-400',     bg: 'from-sky-600 to-blue-900',       text: 'text-sky-300',    glow: 'rgba(56,189,248,0.55)' },
+      shop:       { icon: 'potion_purple', ring: 'border-emerald-400', bg: 'from-emerald-600 to-green-900',  text: 'text-emerald-300',glow: 'rgba(52,211,153,0.55)' },
+      event:      { icon: 'question', ring: 'border-fuchsia-400', bg: 'from-fuchsia-600 to-purple-900', text: 'text-fuchsia-300',glow: 'rgba(232,121,249,0.55)' },
+      gym_leader: { icon: 'swords', ring: 'border-amber-400',   bg: 'from-orange-600 to-red-900',     text: 'text-amber-300',  glow: 'rgba(251,146,60,0.7)' },
+      rest:       { icon: 'fire', ring: 'border-rose-400',    bg: 'from-rose-600 to-orange-900',    text: 'text-rose-300',   glow: 'rgba(251,113,133,0.6)' },
     };
     // Natale Stregato: gli eventi diventano pacchi regalo, il negozio ha un alberello
     if (christmas) {
-      nodeStyle.event = { ...nodeStyle.event, emoji: '🎁', ring: 'border-red-400', bg: 'from-red-600 to-emerald-900', glow: 'rgba(248,113,113,0.6)' };
-      nodeStyle.shop = { ...nodeStyle.shop, emoji: '🎄' };
+      nodeStyle.event = { ...nodeStyle.event, icon: 'gift', ring: 'border-red-400', bg: 'from-red-600 to-emerald-900', glow: 'rgba(248,113,113,0.6)' };
+      nodeStyle.shop = { ...nodeStyle.shop, icon: 'tree' };
     }
 
     const hpColor = (hp: number, maxHp: number) => {
@@ -2047,12 +2048,12 @@ export default function App() {
             }`}
             style={!node.completed && isAccessible ? { boxShadow: `0 0 18px ${st.glow}` } : undefined}
           >
-            <span className="emoji">{st.emoji}</span>
+            <GIcon name={st.icon} size="1.1em" />
             {node.completed && (
               <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-green-500 border-2 border-green-200 text-white text-[10px] font-black flex items-center justify-center shadow">✓</span>
             )}
             {isCurrent && (
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-orange-400 text-xs animate-bounce" aria-hidden="true">📍</span>
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-orange-400 text-xs animate-bounce" aria-hidden="true"><GIcon name="pin" size={16} /></span>
             )}
           </span>
           <span className={`text-[9px] min-[340px]:text-[10px] md:text-xs font-bold leading-none ${node.completed ? 'text-green-400/80' : isAccessible ? st.text : 'text-gray-400/70'}`}>
@@ -2075,8 +2076,8 @@ export default function App() {
         {/* Sfondo animato: luna, pipistrelli, particelle, orbe */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="battle-moon" />
-          <span className="battle-bat" style={{ top: '12%', left: '8%', animationDelay: '0s' }}>🦇</span>
-          <span className="battle-bat battle-bat-sm" style={{ top: '22%', right: '30%', animationDelay: '2s' }}>🦇</span>
+          <span className="battle-bat" style={{ top: '12%', left: '8%', animationDelay: '0s' }}><GIcon name="bat" size="1em" /></span>
+          <span className="battle-bat battle-bat-sm" style={{ top: '22%', right: '30%', animationDelay: '2s' }}><GIcon name="bat" size="1em" /></span>
           {particles.map((particle, i) => (
             <div
               key={i}
@@ -2107,9 +2108,9 @@ export default function App() {
             >
               {t('map.wave', lang)} {gameState.currentWave}{gameState.currentWave <= FINAL_WAVE ? ` / ${FINAL_WAVE}` : ''}
             </h2>
-            {gameState.currentWave === FINAL_WAVE && <p className="text-yellow-300 font-black text-sm">👑 {t('map.final_boss', lang)}</p>}
-            {christmas && <p className="text-red-300 font-black text-xs md:text-sm">🎄 {t('xmas.title', lang)} · ❄️ {t('weather.notte_gelida', lang)}</p>}
-            {gameState.currentWave > FINAL_WAVE && <p className="text-purple-300 font-black text-sm">♾️ {t('map.endless', lang)}</p>}
+            {gameState.currentWave === FINAL_WAVE && <p className="text-yellow-300 font-black text-sm"><GIcon name="crown" /> {t('map.final_boss', lang)}</p>}
+            {christmas && <p className="text-red-300 font-black text-xs md:text-sm"><GIcon name="tree" /> {t('xmas.title', lang)} · <GIcon name="snowflake" /> {t('weather.notte_gelida', lang)}</p>}
+            {gameState.currentWave > FINAL_WAVE && <p className="text-purple-300 font-black text-sm"><GIcon name="infinity" /> {t('map.endless', lang)}</p>}
             {/* Progresso nodi della wave */}
             <div className="max-w-md mx-auto mt-2 md:mt-3">
               <div className="h-2.5 md:h-3 bg-gray-900/80 rounded-full overflow-hidden border border-purple-700/50 shadow-inner">
@@ -2127,10 +2128,10 @@ export default function App() {
           {/* Risorse: dolcetti e medaglie */}
           <div className="flex justify-center gap-2 md:gap-3 mb-4 md:mb-5 lg:mb-4 animate-fade-in">
             <span className="inline-flex items-center gap-1.5 px-3 md:px-4 py-1.5 rounded-full bg-amber-950/70 border border-amber-500/50 text-amber-300 font-bold text-sm md:text-base shadow-lg shadow-amber-900/40">
-              🍬 {gameState.candies} <span className="hidden md:inline font-normal text-amber-200/80 text-xs">{t('map.candies', lang)}</span>
+              <GIcon name="candy" /> {gameState.candies} <span className="hidden md:inline font-normal text-amber-200/80 text-xs">{t('map.candies', lang)}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 md:px-4 py-1.5 rounded-full bg-indigo-950/70 border border-indigo-500/50 text-indigo-300 font-bold text-sm md:text-base shadow-lg shadow-indigo-900/40">
-              🏅 {gameState.medals.length} <span className="hidden md:inline font-normal text-indigo-200/80 text-xs">{t('map.medals', lang)}</span>
+              <GIcon name="medal" /> {gameState.medals.length} <span className="hidden md:inline font-normal text-indigo-200/80 text-xs">{t('map.medals', lang)}</span>
             </span>
           </div>
 
@@ -2139,12 +2140,12 @@ export default function App() {
           {/* Squadra */}
           <div className="bg-black/65 rounded-2xl p-3 md:p-4 mb-4 md:mb-5 lg:mb-0 lg:col-start-2 lg:row-start-1 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs md:text-sm text-purple-300 font-black tracking-widest uppercase">🧟 {t('map.team', lang)}</span>
+              <span className="text-xs md:text-sm text-purple-300 font-black tracking-widest uppercase"><GIcon name="team" /> {t('map.team', lang)}</span>
               <button
                 onClick={() => setShowTeamOrder(!showTeamOrder)}
                 className="text-xs px-3 py-1.5 min-h-[36px] bg-purple-700/80 text-white rounded-lg hover:bg-purple-600 active:scale-95 transition-all border border-purple-500/50 font-bold touch-manipulation"
               >
-                {showTeamOrder ? `✓ ${t('map.done', lang)}` : `↕️ ${t('map.order', lang)}`}
+                {showTeamOrder ? `✓ ${t('map.done', lang)}` : <><GIcon name="sort" size="1em" /> {t('map.order', lang)}</>}
               </button>
             </div>
 
@@ -2207,7 +2208,7 @@ export default function App() {
                   backgroundClip: 'text',
                 }}
               >
-                🗺️ {t('map.title', lang)}
+                <GIcon name="map" /> {t('map.title', lang)}
               </span>
             </h3>
 
@@ -2241,11 +2242,11 @@ export default function App() {
           {/* Inventario */}
           {gameState.items.some(i => i.quantity > 0) && (
             <div className="bg-black/65 rounded-2xl p-3 md:p-4 mt-4 md:mt-5 lg:mt-0 lg:col-start-2 border border-purple-700/50 shadow-xl shadow-purple-950/40 animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
-              <h4 className="text-xs md:text-sm font-black text-purple-300 mb-2 tracking-widest uppercase">🎒 {t('map.inventory', lang)}</h4>
+              <h4 className="text-xs md:text-sm font-black text-purple-300 mb-2 tracking-widest uppercase"><GIcon name="bag" /> {t('map.inventory', lang)}</h4>
               <div className="flex flex-wrap gap-1.5 md:gap-2">
                 {gameState.items.filter(i => i.quantity > 0).map(item => (
                   <span key={item.id} className="bg-purple-900/50 border border-purple-700/40 rounded-full px-2.5 py-1 text-[11px] md:text-xs text-gray-200 inline-flex items-center gap-1">
-                    <span className="emoji">{item.emoji}</span> {tItem(item.id, lang)} <span className="text-yellow-400 font-bold">×{item.quantity}</span>
+                    <ItemIcon id={item.id} /> {tItem(item.id, lang)} <span className="text-yellow-400 font-bold">×{item.quantity}</span>
                   </span>
                 ))}
               </div>
@@ -2260,7 +2261,7 @@ export default function App() {
               className="group relative px-6 md:px-8 py-3 min-h-[48px] bg-gradient-to-b from-green-600 to-emerald-800 text-white rounded-2xl font-black text-sm md:text-base border-2 border-green-400/70 shadow-lg shadow-green-900/50 hover:scale-105 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 overflow-hidden touch-manipulation"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-              <span className="relative">💚 {t('map.heal', lang)} <span className="text-green-200/80">({gameState.healsUsed}/2)</span></span>
+              <span className="relative"><GIcon name="heart_green" /> {t('map.heal', lang)} <span className="text-green-200/80">({gameState.healsUsed}/2)</span></span>
             </button>
           </div>
           </div>
@@ -2322,10 +2323,10 @@ export default function App() {
         <div className="relative max-w-3xl mx-auto">
           {/* Intestazione fissa: titolo, dolcetti, ritorno alla mappa */}
           <div className={`sticky ${settings.autopilot ? 'top-14' : 'top-0'} z-20 -mx-3 md:mx-0 px-3 md:px-4 py-2.5 mb-3 md:mb-4 md:rounded-2xl bg-[#140821]/95 border-b md:border border-emerald-500/40 shadow-lg shadow-black/40 flex items-center gap-3`}>
-            <h2 className="flex-1 text-xl md:text-3xl text-emerald-300 leading-tight" style={{ textShadow: '0 2px 0 #052e1c, 0 0 14px rgba(52,211,153,.45)' }}>{t('shop.title', lang)}</h2>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/80 border border-amber-400/60 text-amber-200 font-black text-sm md:text-base">🍬 {gameState.candies}</span>
+            <h2 className="flex-1 text-xl md:text-3xl text-emerald-300 leading-tight" style={{ textShadow: '0 2px 0 #052e1c, 0 0 14px rgba(52,211,153,.45)' }}><GIcon name="potion_purple" size="1.1em" className="mr-1.5" />{t('shop.title', lang)}</h2>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/80 border border-amber-400/60 text-amber-200 font-black text-sm md:text-base"><GIcon name="candy" /> {gameState.candies}</span>
             <button onClick={() => { playSfx('ui_back'); returnToMap(); }} className="px-3 md:px-4 py-2 min-h-[40px] rounded-xl bg-gradient-to-b from-orange-500 to-orange-700 border-2 border-orange-300 text-white text-sm md:text-base shadow-md">
-              🗺️ <span className="hidden sm:inline">{t('battle.return_map', lang)}</span>
+              <GIcon name="map" /> <span className="hidden sm:inline">{t('battle.return_map', lang)}</span>
             </button>
           </div>
 
@@ -2352,7 +2353,7 @@ export default function App() {
                         className="group flex items-center gap-3 p-2.5 md:p-3 rounded-2xl text-left border-2 transition-all bg-gradient-to-br from-purple-900/60 to-[#140a22] border-purple-600/50 hover:border-emerald-400/80 hover:-translate-y-0.5 active:translate-y-0 disabled:hover:translate-y-0 disabled:opacity-50 disabled:hover:border-purple-600/50 shadow-md shadow-black/30"
                       >
                         <span className="shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center text-2xl md:text-3xl group-hover:scale-110 transition-transform">
-                          <span className="emoji">{base?.emoji ?? '❔'}</span>
+                          <ItemIcon id={item.id} size="1.3em" />
                         </span>
                         <span className="flex-1 min-w-0">
                           <span className="block font-display text-white text-sm md:text-base leading-tight">{tItem(item.id, lang)}</span>
@@ -2362,7 +2363,7 @@ export default function App() {
                           </span>
                         </span>
                         <span className={`shrink-0 self-center px-2.5 py-1 rounded-full font-black text-xs md:text-sm border ${full ? 'bg-gray-800 border-gray-600 text-gray-400' : affordable ? 'bg-amber-500/20 border-amber-400/70 text-amber-200' : 'bg-red-950/60 border-red-700/60 text-red-300'}`}>
-                          {full ? 'MAX' : `🍬 ${item.cost}`}
+                          {full ? 'MAX' : <><GIcon name="candy" /> {item.cost}</>}
                         </span>
                       </button>
                     );
@@ -2389,10 +2390,10 @@ export default function App() {
         <div className="event-card relative max-w-md w-full text-center rounded-3xl px-5 pt-14 pb-6 md:px-8 md:pb-8 animate-fade-in-up">
           {/* Medaglione con l'icona dell'evento, a cavallo del bordo */}
           <div className="event-medal absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center text-5xl md:text-6xl">
-            <span className="emoji animate-bounce-slow">{icon}</span>
+            <span className="animate-bounce-slow inline-flex"><Emo e={icon} size="1.1em" fallback="question" /></span>
           </div>
           {lines.map((line, i) => (
-            <p key={i} className={`${i === 0 ? (line.length <= 60 ? 'font-display text-xl md:text-2xl' : 'font-extrabold text-lg md:text-xl') + ' text-white leading-snug' : 'text-sm md:text-base text-purple-100/85'} mb-3 px-1`}>{line}</p>
+            <p key={i} className={`${i === 0 ? (line.length <= 60 ? 'font-display text-xl md:text-2xl' : 'font-extrabold text-lg md:text-xl') + ' text-white leading-snug' : 'text-sm md:text-base text-purple-100/85'} mb-3 px-1`}><IconText text={line} /></p>
           ))}
           {isRest && (
             <div className="flex flex-wrap justify-center gap-2 my-4">
@@ -2405,7 +2406,7 @@ export default function App() {
             </div>
           )}
           <button onClick={() => { playSfx('ui_click'); returnToMap(); }} className="mt-2 px-8 py-3 min-h-[48px] bg-gradient-to-b from-orange-500 to-orange-700 text-white rounded-2xl text-lg border-2 border-orange-300 shadow-lg shadow-orange-900/50 hover:scale-105 active:scale-95 transition-transform">
-            {t('event.continue', lang)} ➜
+            {t('event.continue', lang)} <GIcon name="arrow" size="0.9em" />
           </button>
         </div>
       </div>
@@ -2593,16 +2594,16 @@ export default function App() {
         style={{ top: 'max(8px, var(--safe-t))', right: '8px', maxWidth: 'calc(100vw - 16px)' }}
         role="status"
       >
-        <span className="text-lg leading-none animate-pulse" title={apText('name', lang)} aria-label={apText('name', lang)}>🤖</span>
+        <span className="text-lg leading-none animate-pulse" title={apText('name', lang)} aria-label={apText('name', lang)}><GIcon name="robot" size={22} /></span>
         <span className="flex flex-col leading-tight min-w-0">
           <span className="text-xs font-black text-green-300">{status}</span>
-          <span className="text-[11px] text-purple-200 truncate">{apText('runs', lang)}: {s.runs} · 🪙 +{earned}</span>
+          <span className="text-[11px] text-purple-200 truncate">{apText('runs', lang)}: {s.runs} · <GIcon name="coin" /> +{earned}</span>
         </span>
         <button
           onClick={() => { playSfx('ui_back'); updateSettings({ ...settings, autopilot: false }); }}
           className="shrink-0 px-3 py-2 min-h-[36px] rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-black border border-red-300"
         >
-          ⏹ {apText('stop', lang)}
+          <GIcon name="stop" size="0.9em" /> {apText('stop', lang)}
         </button>
       </div>
     );
@@ -2615,7 +2616,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[radial-gradient(ellipse_at_50%_35%,#4a0a14_0%,#14040a_55%,#000_100%)] p-3 md:p-4 flex items-center justify-center">
         <div className="text-center px-4 max-w-md w-full animate-fade-in-up">
-          <div className="text-7xl md:text-8xl mb-2 animate-float-slow drop-shadow-[0_0_25px_rgba(239,68,68,0.6)]">💀</div>
+          <div className="text-7xl md:text-8xl mb-2 animate-float-slow drop-shadow-[0_0_25px_rgba(239,68,68,0.6)] flex justify-center"><GIcon name="skull" size="1em" /></div>
           <h2 className="font-spooky text-5xl md:text-7xl text-red-500 mb-4 leading-none" style={{ textShadow: '0 4px 0 #3b0707, 0 0 24px rgba(239,68,68,.6)' }}>
             {t('gameover.title', lang)}
           </h2>
@@ -2633,23 +2634,23 @@ export default function App() {
               <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.wave', lang)}</p>
             </div>
             <div className="rounded-2xl bg-black/50 border border-indigo-700/60 py-2.5 px-1">
-              <p className="font-display text-2xl md:text-3xl text-indigo-200 leading-none">🏅 {gameState.medals.length}</p>
+              <p className="font-display text-2xl md:text-3xl text-indigo-200 leading-none"><GIcon name="medal" /> {gameState.medals.length}</p>
               <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.medals', lang)}</p>
             </div>
             <div className="rounded-2xl bg-black/50 border border-amber-700/60 py-2.5 px-1">
-              <p className="font-display text-2xl md:text-3xl text-amber-200 leading-none">🍬 {gameState.candies}</p>
+              <p className="font-display text-2xl md:text-3xl text-amber-200 leading-none"><GIcon name="candy" /> {gameState.candies}</p>
               <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-wider mt-1">{t('map.candies', lang)}</p>
             </div>
           </div>
           <div className="flex flex-col gap-3 items-stretch">
             {amuletReady && (
               <button onClick={() => reviveStrongest('amulet')} className="px-6 py-3 min-h-[52px] bg-gradient-to-r from-indigo-600 to-purple-700 text-white text-lg font-black rounded-xl shadow-lg border-2 border-indigo-300">
-                🔮 {t('gameover.amulet_revive', lang)}
+                <GIcon name="orb" /> {t('gameover.amulet_revive', lang)}
               </button>
             )}
             {adReviveReady && (
               <button onClick={() => setAdOffer('revive')} className="px-6 py-3 min-h-[52px] bg-gradient-to-r from-purple-600 to-purple-800 text-white text-lg font-black rounded-xl shadow-lg border-2 border-purple-300">
-                📺 {t('gameover.revive_ad', lang)}
+                <GIcon name="tv" /> {t('gameover.revive_ad', lang)}
               </button>
             )}
             <button onClick={() => { playSfx('ui_click'); leaveGameOver(); }} className="px-6 py-3 min-h-[52px] bg-gradient-to-r from-orange-600 to-red-700 text-white text-lg font-black rounded-xl shadow-lg border-2 border-orange-300">
@@ -2684,7 +2685,7 @@ export default function App() {
         <div className="max-w-2xl mx-auto">
           <div className="bg-black/60 rounded-xl p-6 border-2 border-blue-600">
             <div className="flex justify-between items-center mb-6 gap-3">
-              <h2 className="text-2xl md:text-3xl font-bold text-blue-400">🎯 {t(titleKey, lang)}</h2>
+              <h2 className="text-2xl md:text-3xl font-bold text-blue-400"><GIcon name="target" /> {t(titleKey, lang)}</h2>
               <button
                 onClick={() => setGameState(prev => ({ ...prev, phase: 'title' }))}
                 className="px-4 py-2 min-h-[44px] bg-gray-700 text-white rounded-lg hover:bg-gray-600"
@@ -2784,7 +2785,7 @@ export default function App() {
       <div className="max-w-4xl mx-auto">
         <div className="bg-black/60 rounded-xl p-6 border-2 border-yellow-600">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold text-yellow-400">🏆 {t('title.achievements', lang)}</h2>
+            <h2 className="text-3xl font-bold text-yellow-400"><GIcon name="trophy" /> {t('title.achievements', lang)}</h2>
             <button
               onClick={() => setGameState(prev => ({ ...prev, phase: 'title' }))}
               className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600"
@@ -2805,7 +2806,7 @@ export default function App() {
               >
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="text-white font-bold text-lg">
-                    {achievement.unlocked ? '🏆' : '🔒'} {achievementTranslations[lang]?.[achievement.id]?.name || achievement.name.replace(/_/g, ' ')}
+                    <GIcon name={achievement.unlocked ? 'trophy' : 'lock'} /> {achievementTranslations[lang]?.[achievement.id]?.name || achievement.name.replace(/_/g, ' ')}
                   </h3>
                   <span className="text-yellow-400 font-bold inline-flex items-center gap-1"><CoinIcon size={18} /> {achievement.reward}</span>
                 </div>

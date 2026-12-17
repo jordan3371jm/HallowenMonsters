@@ -1,6 +1,8 @@
 import { Language, languageNames } from '../i18n';
 import type { GameSettings } from '../settings';
 import { playSfx } from '../audio';
+import { GIcon } from './GameIcon';
+import type { IconName } from '../icons/gameIcons';
 
 interface SettingsProps {
   lang: Language;
@@ -10,7 +12,6 @@ interface SettingsProps {
   onBack: () => void;
 }
 
-const FLAGS: Record<Language, string> = { en: '🇬🇧', it: '🇮🇹', fr: '🇫🇷', es: '🇪🇸', tr: '🇹🇷' };
 
 const TEXT: Record<Language, Record<string, string>> = {
   en: {
@@ -88,10 +89,10 @@ const TEXT: Record<Language, Record<string, string>> = {
 export default function Settings({ lang, settings, onChange, onLangChange, onBack }: SettingsProps) {
   const tx = TEXT[lang] || TEXT.en;
 
-  const Toggle = ({ k, label, desc, icon }: { k: keyof GameSettings; label: string; desc: string; icon: string }) => (
+  const Toggle = ({ k, label, desc, icon }: { k: keyof GameSettings; label: string; desc: string; icon: IconName }) => (
     <div className="bg-gray-900/70 rounded-xl p-3 md:p-4 border border-purple-800/60 flex justify-between items-center gap-3">
       <div className="min-w-0">
-        <h3 className="text-white font-bold text-base md:text-lg">{icon} {label}</h3>
+        <h3 className="text-white font-bold text-base md:text-lg"><GIcon name={icon} /> {label}</h3>
         <p className="text-gray-400 text-xs md:text-sm">{desc}</p>
       </div>
       <button
@@ -111,13 +112,13 @@ export default function Settings({ lang, settings, onChange, onLangChange, onBac
       <div className="max-w-2xl mx-auto">
         <div className="bg-black/60 rounded-2xl p-4 md:p-6 border-2 border-purple-600 mb-6">
           <div className="flex justify-between items-center mb-5 gap-2">
-            <h1 className="text-2xl md:text-3xl font-black text-purple-300">⚙️ {tx.title}</h1>
+            <h1 className="text-2xl md:text-3xl font-black text-purple-300"><GIcon name="gear" /> {tx.title}</h1>
             <button onClick={() => { playSfx('ui_back'); onBack(); }} className="px-4 py-2 min-h-[44px] bg-gray-700 text-white rounded-lg hover:bg-gray-600 font-bold">
               ← {tx.back}
             </button>
           </div>
 
-          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3">🌍 {tx.language} / Language</h2>
+          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3"><GIcon name="globe" /> {tx.language} / Language</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-6">
             {(Object.keys(languageNames) as Language[]).map(code => (
               <button
@@ -126,34 +127,34 @@ export default function Settings({ lang, settings, onChange, onLangChange, onBac
                 onClick={() => { playSfx('ui_click'); onLangChange(code); }}
                 className={`p-3 rounded-xl border-2 font-bold transition-all ${lang === code ? 'bg-purple-600 border-purple-300 text-white' : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'}`}
               >
-                <span className="mr-1.5">{FLAGS[code]}</span>{languageNames[code]}
+                <span className="mr-1.5 inline-block min-w-[2.1em] px-1 rounded bg-black/35 text-[11px] tracking-wider align-middle">{code.toUpperCase()}</span>{languageNames[code]}
               </button>
             ))}
           </div>
 
-          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3">🔊 {tx.audio}</h2>
+          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3"><GIcon name="speaker" /> {tx.audio}</h2>
           <div className="space-y-2 mb-6">
-            <Toggle k="music" label={tx.music} desc={tx.musicDesc} icon="🎵" />
-            <Toggle k="sfx" label={tx.sfx} desc={tx.sfxDesc} icon="🔔" />
+            <Toggle k="music" label={tx.music} desc={tx.musicDesc} icon="music" />
+            <Toggle k="sfx" label={tx.sfx} desc={tx.sfxDesc} icon="bell" />
           </div>
 
-          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3">🎨 {tx.graphics}</h2>
+          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3"><GIcon name="palette" /> {tx.graphics}</h2>
           <div className="space-y-2 mb-6">
-            <Toggle k="effects" label={tx.effects} desc={tx.effectsDesc} icon="✨" />
-            <Toggle k="shake" label={tx.shake} desc={tx.shakeDesc} icon="📳" />
-            <Toggle k="animations" label={tx.animations} desc={tx.animationsDesc} icon="🎞️" />
-            <Toggle k="fastBattle" label={tx.fast} desc={tx.fastDesc} icon="⏩" />
+            <Toggle k="effects" label={tx.effects} desc={tx.effectsDesc} icon="sparkle" />
+            <Toggle k="shake" label={tx.shake} desc={tx.shakeDesc} icon="vibrate" />
+            <Toggle k="animations" label={tx.animations} desc={tx.animationsDesc} icon="film" />
+            <Toggle k="fastBattle" label={tx.fast} desc={tx.fastDesc} icon="fast" />
           </div>
 
-          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3">🤖 {tx.autopilotTitle}</h2>
+          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-3"><GIcon name="robot" /> {tx.autopilotTitle}</h2>
           <div className="space-y-2 mb-2">
-            <Toggle k="autopilot" label={tx.autopilot} desc={tx.autopilotDesc} icon="🤖" />
-            <Toggle k="autoUpgrade" label={tx.autoUpgrade} desc={tx.autoUpgradeDesc} icon="🛍️" />
-            <Toggle k="autoRestart" label={tx.autoRestart} desc={tx.autoRestartDesc} icon="🔁" />
+            <Toggle k="autopilot" label={tx.autopilot} desc={tx.autopilotDesc} icon="robot" />
+            <Toggle k="autoUpgrade" label={tx.autoUpgrade} desc={tx.autoUpgradeDesc} icon="bag" />
+            <Toggle k="autoRestart" label={tx.autoRestart} desc={tx.autoRestartDesc} icon="swap" />
           </div>
-          <p className="text-purple-300 text-xs md:text-sm mb-6">ℹ️ {tx.autopilotNote}</p>
+          <p className="text-purple-300 text-xs md:text-sm mb-6">{tx.autopilotNote}</p>
 
-          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-2">📜 {tx.credits}</h2>
+          <h2 className="text-lg md:text-xl font-bold text-orange-400 mb-2"><GIcon name="scroll" /> {tx.credits}</h2>
           <p className="text-gray-400 text-xs md:text-sm leading-relaxed">{tx.creditsText}</p>
         </div>
       </div>
