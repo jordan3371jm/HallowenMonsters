@@ -45,9 +45,13 @@ function getCtx(): AudioContext | null {
     ctx = new Ctor() as AudioContext;
     sfxGain = ctx.createGain();
     musicGain = ctx.createGain();
+    // Volume iniziale impostato subito (non con una rampa): se la piattaforma
+    // ha già tolto l'audio, il primo suono non deve sfuggire nemmeno per un attimo.
+    sfxGain.gain.value = sfxEnabled && audible() ? sfxVolume : 0;
+    musicGain.gain.value = musicEnabled && audible() ? musicVolume : 0;
     sfxGain.connect(ctx.destination);
     musicGain.connect(ctx.destination);
-    applyVolumes();
+    if (!audible()) ctx.suspend().catch(() => {});
   } catch {
     ctx = null;
   }
