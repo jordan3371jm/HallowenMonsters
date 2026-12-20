@@ -92,7 +92,7 @@ export interface MapNode {
   lane?: number; // 0 = strada alta, 1 = strada bassa (assente se la tappa ha un solo nodo)
 }
 
-export type GamePhase = 'title' | 'starter_select' | 'map' | 'battle' | 'catch' | 'victory' | 'game_over' | 'shop' | 'event' | 'meta_shop' | 'daily_objectives' | 'achievements' | 'statistics' | 'settings';
+export type GamePhase = 'title' | 'starter_select' | 'map' | 'battle' | 'catch' | 'victory' | 'game_over' | 'shop' | 'event' | 'meta_shop' | 'daily_objectives' | 'achievements' | 'statistics' | 'settings' | 'bestiary';
 
 export interface MetaUpgrade {
   id: string;
@@ -166,6 +166,9 @@ export interface PersistentData {
   adCoinsWatched: number;
   // Evento Natale Stregato: giorni (AAAA-MM-GG) in cui il regalo dell'Avvento è stato aperto
   xmasGifts?: string[];
+  // Bestiario: id dei mostri visti e catturati almeno una volta
+  dexSeen?: string[];
+  dexCaught?: string[];
 }
 
 export interface GameState {

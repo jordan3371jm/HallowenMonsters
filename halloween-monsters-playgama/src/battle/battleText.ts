@@ -74,6 +74,8 @@ const T: Record<string, Entry> = {
   boss_appears: { en: 'A powerful {m} blocks your way!', it: 'Un potente {m} ti sbarra la strada!', fr: 'Un puissant {m} vous barre la route !', es: '¡Un poderoso {m} te bloquea el paso!', tr: 'Güçlü bir {m} yolunu kesiyor!' },
   festive: { en: '🎄 It is decked out for a Haunted Christmas! More candies if you win!', it: '🎄 È addobbato per il Natale Stregato! Più dolcetti se vinci!', fr: '🎄 Il est décoré pour un Noël Hanté ! Plus de bonbons si tu gagnes !', es: '🎄 ¡Está decorado para una Navidad Embrujada! ¡Más dulces si ganas!', tr: '🎄 Perili Noel için süslenmiş! Kazanırsan daha çok şeker!' },
   shiny: { en: '✨ It shimmers with a ghostly glow!', it: '✨ Brilla di una luce spettrale!', fr: "✨ Il brille d'une lueur spectrale !", es: '✨ ¡Brilla con un resplandor fantasmal!', tr: '✨ Hayalet gibi bir ışıltıyla parlıyor!' },
+  dex_new: { en: "{m}'s data was added to the Bestiary!", it: 'I dati di {m} sono stati registrati nel Bestiario!', fr: 'Les données de {m} ont été ajoutées au Bestiaire !', es: '¡Los datos de {m} se han registrado en el Bestiario!', tr: '{m} verileri Canavar Rehberi\'ne kaydedildi!' },
+  'ui.caught_before': { en: 'Already caught', it: 'Già catturato', fr: 'Déjà capturé', es: 'Ya capturado', tr: 'Zaten yakalandı' },
 
   throw: { en: 'You threw a {item}!', it: 'Hai lanciato {item}!', fr: 'Vous lancez {item} !', es: '¡Lanzaste {item}!', tr: '{item} fırlattın!' },
   caught: { en: 'Gotcha! {m} was caught!', it: 'Preso! Hai catturato {m}!', fr: 'Et hop ! {m} est capturé !', es: '¡Ya está! ¡{m} atrapado!', tr: 'Yakalandı! {m} artık senin!' },

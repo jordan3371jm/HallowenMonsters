@@ -1,0 +1,272 @@
+/* ============================================================
+   FONDALI DI BATTAGLIA — un bioma per regione, piani in profondità
+   Colori e misure del bioma in variabili sull'arena (.bs-biome-*),
+   usate sia dal fondale sia dalle piattaforme dei mostri.
+   ============================================================ */
+.bs-arena {
+  /* Cimitero (predefinito) */
+  --sky: linear-gradient(180deg, #120720 0%, #271144 42%, #45215f 76%, #6a3a7c 100%);
+  --ground: linear-gradient(180deg, #4a3f60 0%, #2f2742 24%, #1c1628 62%, #110d19 100%);
+  --haze: rgba(160, 120, 210, .34);
+  --fog: rgba(205, 185, 255, .15);
+  --cloud: rgba(120, 88, 170, .3);
+  --moon-a: #fffbe8; --moon-b: #ffe6a0; --moon-c: #d9a648; --moon-glow: rgba(255, 220, 140, .35); --moon-glow2: rgba(255, 190, 110, .12);
+  --far-h: 20cqh; --mid-h: 11cqh; --mid-dy: 1.5cqh;
+  --light: rgba(195, 165, 255, .2);
+  --pad-top: #55506c; --pad-top2: #363149; --pad-edge: #27223a; --pad-side: #2a1f2c; --pad-side2: #110b14;
+  --pad-rim: rgba(225, 205, 255, .38); --pad-ring: rgba(200, 170, 255, .5);
+  background: #0a0512;
+}
+.bs-biome-bosco {
+  --sky: linear-gradient(180deg, #030e0d 0%, #0a2424 42%, #143e3d 76%, #2a5c50 100%);
+  --ground: linear-gradient(180deg, #3b6146 0%, #24402f 24%, #15281c 62%, #0b150e 100%);
+  --haze: rgba(95, 175, 150, .3); --fog: rgba(150, 235, 205, .13); --cloud: rgba(70, 130, 120, .25);
+  --moon-a: #f4fffb; --moon-b: #c6f5e6; --moon-c: #6cbfa8; --moon-glow: rgba(170, 255, 225, .3); --moon-glow2: rgba(120, 220, 190, .1);
+  --far-h: 22cqh; --mid-h: 26cqh; --mid-dy: 3cqh;
+  --light: rgba(150, 255, 200, .16);
+  --pad-top: #4f7d50; --pad-top2: #2f5534; --pad-edge: #213e27; --pad-side: #3d2c1d; --pad-side2: #1a1009;
+  --pad-rim: rgba(200, 255, 190, .38); --pad-ring: rgba(150, 255, 200, .38);
+}
+.bs-biome-zucche {
+  --sky: linear-gradient(180deg, #170926 0%, #431643 30%, #92304a 60%, #de6c3a 86%, #f4a14a 100%);
+  --ground: linear-gradient(180deg, #84502f 0%, #5f3421 24%, #3c1d12 60%, #200e08 100%);
+  --haze: rgba(255, 150, 90, .4); --fog: rgba(255, 185, 125, .13); --cloud: rgba(120, 36, 70, .42);
+  --moon-a: #fff1d6; --moon-b: #ffb35c; --moon-c: #e2652a; --moon-glow: rgba(255, 150, 60, .45); --moon-glow2: rgba(255, 120, 40, .16);
+  --far-h: 18cqh; --mid-h: 11cqh; --mid-dy: 1.5cqh;
+  --light: rgba(255, 195, 120, .2);
+  --pad-top: #9a6a3e; --pad-top2: #6a4226; --pad-edge: #4e2f1a; --pad-side: #3e2216; --pad-side2: #1c0e08;
+  --pad-rim: rgba(255, 215, 150, .45); --pad-ring: rgba(255, 170, 80, .5);
+}
+.bs-biome-palude {
+  --sky: linear-gradient(180deg, #040b07 0%, #0e1d14 42%, #1d3423 76%, #36563b 100%);
+  --ground: linear-gradient(180deg, #44664b 0%, #263e2f 16%, #142619 52%, #07110b 100%);
+  --haze: rgba(150, 200, 125, .34); --fog: rgba(175, 225, 160, .22); --cloud: rgba(90, 120, 80, .3);
+  --moon-a: #f8ffe4; --moon-b: #dceaa8; --moon-c: #8fa86a; --moon-glow: rgba(215, 240, 160, .3); --moon-glow2: rgba(170, 210, 120, .12);
+  --far-h: 20cqh; --mid-h: 9cqh; --mid-dy: 2cqh;
+  --light: rgba(190, 255, 170, .14);
+  --pad-top: #5a663a; --pad-top2: #3b4623; --pad-edge: #2c3419; --pad-side: #3f311b; --pad-side2: #18120a;
+  --pad-rim: rgba(205, 235, 150, .38); --pad-ring: rgba(170, 235, 140, .35);
+}
+.bs-biome-cripta {
+  --sky: linear-gradient(180deg, #0b0710 0%, #17111d 100%);
+  --ground: linear-gradient(180deg, #554a62 0%, #3a3146 24%, #221b2b 62%, #130f18 100%);
+  --haze: rgba(255, 170, 90, .1); --fog: rgba(205, 185, 225, .1);
+  --light: rgba(255, 180, 100, .22);
+  --pad-top: #766c7e; --pad-top2: #4c4355; --pad-edge: #382f40; --pad-side: #2c2532; --pad-side2: #141017;
+  --pad-rim: rgba(255, 235, 205, .35); --pad-ring: rgba(255, 180, 100, .5);
+}
+.bs-biome-castello {
+  --sky: linear-gradient(180deg, #04060c 0%, #0e1426 38%, #1c2843 75%, #2f4264 100%);
+  --ground: linear-gradient(180deg, #4f566c 0%, #333849 24%, #1d202c 62%, #0f1118 100%);
+  --haze: rgba(125, 145, 195, .3); --fog: rgba(175, 190, 225, .13); --cloud: rgba(36, 46, 76, .7);
+  --moon-glow: rgba(180, 200, 255, .16); --moon-glow2: rgba(140, 160, 230, .06);
+  --far-h: 22cqh; --mid-h: 9cqh; --mid-dy: 1.5cqh;
+  --light: rgba(170, 195, 255, .16);
+  --pad-top: #6a7288; --pad-top2: #444b60; --pad-edge: #333a4f; --pad-side: #282c3a; --pad-side2: #11131b;
+  --pad-rim: rgba(205, 220, 255, .38); --pad-ring: rgba(150, 180, 255, .38);
+}
+.bs-biome-ghiacci {
+  --sky: linear-gradient(180deg, #030a1a 0%, #0a1d3d 40%, #173f6e 74%, #3b74a8 100%);
+  --ground: linear-gradient(180deg, #dcecf9 0%, #b4d0ea 22%, #84a9d0 60%, #5a7fab 100%);
+  --haze: rgba(195, 228, 255, .42); --fog: rgba(225, 242, 255, .2); --cloud: rgba(120, 160, 210, .25);
+  --moon-a: #ffffff; --moon-b: #dceeff; --moon-c: #8fb8e0; --moon-glow: rgba(205, 232, 255, .42); --moon-glow2: rgba(150, 200, 255, .14);
+  --far-h: 20cqh; --mid-h: 24cqh; --mid-dy: 3cqh;
+  --light: rgba(255, 255, 255, .3);
+  --pad-top: #cfe7fb; --pad-top2: #93bfe6; --pad-edge: #5f90c2; --pad-side: #4d79a8; --pad-side2: #22406a;
+  --pad-rim: rgba(255, 255, 255, .9); --pad-ring: rgba(60, 140, 230, .7);
+}
+.bs-biome-arena {
+  --sky: linear-gradient(180deg, #12040c 0%, #24091a 60%, #34102a 100%);
+  --ground: linear-gradient(180deg, #74452e 0%, #553120 24%, #361d13 60%, #1c0e09 100%);
+  --haze: rgba(255, 160, 90, .14); --fog: rgba(255, 205, 150, .05);
+  --light: rgba(255, 212, 140, .3);
+  --pad-top: #a8743f; --pad-top2: #774c29; --pad-edge: #f0bd4f; --pad-side: #4e2e19; --pad-side2: #22140a;
+  --pad-rim: rgba(255, 232, 165, .65); --pad-ring: rgba(245, 196, 81, .75);
+}
+.bs-biome-altare {
+  --sky: linear-gradient(180deg, #0e0205 0%, #32060f 36%, #63101b 74%, #941c20 100%);
+  --ground: linear-gradient(180deg, #62242a 0%, #3e1419 24%, #240a0e 62%, #120407 100%);
+  --haze: rgba(255, 70, 60, .32); --fog: rgba(255, 95, 85, .16); --cloud: rgba(90, 10, 20, .5);
+  --moon-a: #ffe0d6; --moon-b: #ff6a5a; --moon-c: #a4122b; --moon-glow: rgba(255, 60, 60, .5); --moon-glow2: rgba(255, 40, 40, .18);
+  --far-h: 24cqh; --mid-h: 10cqh; --mid-dy: 1.5cqh;
+  --light: rgba(255, 85, 60, .24);
+  --pad-top: #55262d; --pad-top2: #33141a; --pad-edge: #220b0f; --pad-side: #1c080c; --pad-side2: #0a0204;
+  --pad-rim: rgba(255, 130, 110, .42); --pad-ring: rgba(255, 60, 50, .85);
+}
+
+/* ---------- Piani del fondale ---------- */
+.bk, .bk-front { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bk { z-index: 0; }
+.bk-front { z-index: 12; }
+.bk > *, .bk-front > * { position: absolute; pointer-events: none; }
+
+.bk-sky { left: 0; right: 0; top: 0; height: calc(var(--hz) + 8cqh); background: var(--sky); }
+.bk-stars {
+  left: 0; right: 0; top: 0; height: var(--hz); opacity: .85;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 37% 12%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 58% 30%, #fff, transparent), radial-gradient(1px 1px at 81% 16%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 90% 44%, #fff, transparent), radial-gradient(1px 1px at 24% 52%, #fff, transparent),
+    radial-gradient(1px 1px at 8% 70%, #fff, transparent), radial-gradient(1.3px 1.3px at 66% 64%, #fff, transparent);
+  background-size: 211px 157px, 263px 181px;
+  animation: bk-twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes bk-twinkle { from { opacity: .45; } to { opacity: .95; } }
+
+.bk-moon {
+  top: 4cqh; left: 50%; width: clamp(34px, 15cqh, 116px); aspect-ratio: 1; transform: translateX(-50%);
+  border-radius: 50%; overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 36%, rgba(120, 80, 20, .13) 0 9%, transparent 10%),
+    radial-gradient(circle at 64% 62%, rgba(120, 80, 20, .11) 0 12%, transparent 13%),
+    radial-gradient(circle at 60% 27%, rgba(120, 80, 20, .1) 0 6%, transparent 7%),
+    radial-gradient(circle at 38% 38%, var(--moon-a) 0%, var(--moon-b) 52%, var(--moon-c) 100%);
+  box-shadow: 0 0 28px 8px var(--moon-glow), 0 0 110px 44px var(--moon-glow2);
+}
+/* Nuvoletta che attraversa la luna */
+.bk-moon i { position: absolute; left: -20%; right: -20%; top: 60%; height: 15%; border-radius: 50%; background: var(--cloud); opacity: .9; }
+
+.bk-clouds { left: -15%; right: -15%; top: 1cqh; height: calc(var(--hz) - 4cqh); animation: bk-drift 70s ease-in-out infinite alternate; }
+.bk-clouds i { position: absolute; border-radius: 50%; background: radial-gradient(ellipse at 50% 60%, var(--cloud), transparent 68%); }
+.bk-clouds i:nth-child(1) { left: 4%; top: 12%; width: 40%; height: 36%; }
+.bk-clouds i:nth-child(2) { left: 54%; top: 2%; width: 32%; height: 28%; }
+.bk-clouds i:nth-child(3) { left: 30%; top: 48%; width: 46%; height: 30%; opacity: .75; }
+@keyframes bk-drift { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+
+.bk-lightning { inset: 0; background: rgba(205, 222, 255, .42); opacity: 0; animation: bk-lightning 9s linear infinite; }
+@keyframes bk-lightning { 0%, 86% { opacity: 0; } 87% { opacity: .85; } 88% { opacity: .1; } 90% { opacity: .55; } 93%, 100% { opacity: 0; } }
+
+.bk-ground { left: 0; right: 0; top: var(--hz); bottom: 0; background: var(--ground); }
+.bk-ground svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.bk-far { left: 0; right: 0; bottom: calc(100% - var(--hz) - .5cqh); height: var(--far-h); background-repeat: repeat-x; background-size: auto 100%; background-position: 30% 100%; }
+.bk-landmark { bottom: calc(100% - var(--hz) + var(--dy, 0cqh) - .5cqh); transform: translateX(-50%); background-size: 100% 100%; background-repeat: no-repeat; }
+.bk-haze { left: 0; right: 0; top: calc(var(--hz) - 10cqh); height: 15cqh; background: linear-gradient(180deg, transparent, var(--haze) 66%, transparent); }
+.bk-mid { left: 0; right: 0; bottom: calc(100% - var(--hz) - var(--mid-dy)); height: var(--mid-h); background-repeat: repeat-x; background-size: auto 100%; background-position: 12% 100%; }
+
+.bk-detail { left: 0; right: 0; background-repeat: repeat-x; background-size: auto 100%; }
+.bk-detail-a { top: calc(var(--hz) + 1.5cqh); height: 6cqh; opacity: .7; }
+.bk-detail-b { top: calc(var(--hz) + 15cqh); height: 11cqh; background-position: 41% 0; opacity: .9; }
+
+.bk-fog { left: -25%; width: 150%; border-radius: 50%; background: radial-gradient(ellipse at center, var(--fog), transparent 70%); animation: bk-fog 24s ease-in-out infinite alternate; }
+.bk-fog-a { top: calc(var(--hz) - 7cqh); height: 18cqh; }
+.bk-fog-b { top: calc(var(--hz) + 24cqh); height: 26cqh; animation-duration: 32s; animation-direction: alternate-reverse; opacity: .7; }
+@keyframes bk-fog { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
+
+/* Pipistrelli in lontananza */
+.bk-bat { font-size: clamp(10px, 4cqh, 20px); line-height: 0; filter: brightness(.25); animation: bk-bat 10s ease-in-out infinite; }
+.bk-bat-2 { font-size: clamp(8px, 3cqh, 14px); animation-duration: 13s; animation-delay: -4s; }
+@keyframes bk-bat { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(9cqw, -2cqh); } 50% { transform: translate(18cqw, 2cqh); } 75% { transform: translate(7cqw, 4cqh); } }
+
+/* ---------- Dettagli dei biomi ---------- */
+/* Cripta e arena: muro o sipario al posto del cielo */
+.bs-biome-cripta .bk-far, .bs-biome-arena .bk-far { top: 0; bottom: calc(100% - var(--hz)); height: auto; background-position: 50% 100%; box-shadow: 0 3px 0 rgba(0, 0, 0, .55); }
+.bs-biome-cripta .bk-moon, .bs-biome-cripta .bk-stars, .bs-biome-cripta .bk-clouds,
+.bs-biome-arena .bk-moon, .bs-biome-arena .bk-stars, .bs-biome-arena .bk-clouds,
+.bs-biome-castello .bk-stars { display: none; }
+.bs-biome-castello .bk-moon { opacity: .45; }
+.bs-biome-zucche .bk-moon { left: 24%; top: calc(var(--hz) - 24cqh); width: clamp(40px, 22cqh, 150px); }
+.bs-biome-altare .bk-moon { width: clamp(44px, 22cqh, 170px); top: 2cqh; }
+
+/* Torce della cripta */
+.bk-torch { top: calc(var(--hz) - 24cqh); width: 2.2cqh; height: 9cqh; transform: translateX(-50%); background: linear-gradient(180deg, #5a4630, #2a1f14); border-radius: 2px 2px 40% 40%; }
+.bk-torch i { position: absolute; left: 50%; bottom: 100%; width: 3.6cqh; height: 5.4cqh; transform: translateX(-50%); transform-origin: 50% 100%;
+  border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+  background: radial-gradient(ellipse at 50% 75%, #fff3c4 0%, #ffb347 40%, #ff5a1f 70%, transparent 72%);
+  box-shadow: 0 0 20px 10px rgba(255, 140, 40, .35), 0 0 70px 30px rgba(255, 120, 40, .16);
+  animation: bk-flicker .18s ease-in-out infinite alternate; }
+@keyframes bk-flicker { from { transform: translateX(-50%) scale(1, 1); opacity: .9; } to { transform: translateX(-50%) scale(.92, 1.08); opacity: 1; } }
+
+/* Fasci di luce dell'arena */
+.bk-spot { top: 0; bottom: 0; width: 36cqw; transform: translateX(-50%); background: linear-gradient(180deg, rgba(255, 225, 160, .2), rgba(255, 225, 160, .02) 90%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+
+/* Rocce sospese dell'altare */
+.bk-rock { width: 7cqh; height: 3.6cqh; border-radius: 40% 60% 30% 70% / 50% 40% 60% 50%; background: linear-gradient(180deg, #4a141c, #1a0509); box-shadow: 0 0 14px rgba(255, 60, 50, .35); animation: bk-float 6s ease-in-out infinite; }
+.bk-rock-2 { width: 5cqh; height: 2.6cqh; animation-duration: 7.5s; animation-delay: -2s; }
+.bk-rock-3 { width: 4cqh; height: 2.2cqh; animation-duration: 5.5s; animation-delay: -4s; }
+@keyframes bk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5cqh); } }
+
+/* Riflesso della luna sull'acqua della palude */
+.bk-reflect { left: 50%; top: var(--hz); width: 12cqh; height: 46cqh; transform: translateX(-50%);
+  background: repeating-linear-gradient(180deg, rgba(230, 255, 205, .2) 0 2px, transparent 2px 9px);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent);
+  animation: bk-shimmer 3s ease-in-out infinite alternate; }
+@keyframes bk-shimmer { from { opacity: .55; transform: translateX(-50%) scaleX(.85); } to { opacity: 1; transform: translateX(-50%) scaleX(1.1); } }
+
+/* Aurora della valle gelata */
+.bk-aurora { left: -10%; right: -10%; top: 0; height: calc(var(--hz) - 4cqh); }
+.bk-aurora i { position: absolute; left: 0; right: 0; height: 40%; border-radius: 50%; opacity: .5;
+  background: linear-gradient(90deg, transparent, rgba(80, 255, 190, .45) 25%, rgba(120, 170, 255, .4) 55%, rgba(200, 120, 255, .35) 80%, transparent);
+  animation: bk-aurora 14s ease-in-out infinite alternate; }
+.bk-aurora i:first-child { top: 10%; transform: rotate(-6deg); }
+.bk-aurora i:last-child { top: 34%; height: 26%; opacity: .35; animation-duration: 19s; transform: rotate(4deg); }
+@keyframes bk-aurora { from { transform: translateX(-6%) rotate(-6deg) scaleY(.8); } to { transform: translateX(6%) rotate(-2deg) scaleY(1.15); } }
+
+/* ---------- Particelle ---------- */
+.bk-particles { inset: 0; }
+.bk-particles i { position: absolute; display: block; }
+.bk-p-wisp i { width: 7px; height: 7px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #e6ffd0 0%, #8ce99a 45%, transparent 70%); box-shadow: 0 0 10px 3px rgba(140, 233, 154, .45);
+  animation: bk-wisp 7s ease-in-out infinite; }
+.bs-biome-cimitero .bk-p-wisp i:nth-child(2n) { background: radial-gradient(circle, #e0f0ff, #8cc8ff 45%, transparent 70%); box-shadow: 0 0 10px 3px rgba(140, 190, 255, .45); }
+@keyframes bk-wisp { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .9; } 50% { transform: translate(3cqw, -5cqh); opacity: .75; } 75% { opacity: .2; transform: translate(-2cqw, -8cqh); } }
+.bk-p-firefly i { width: 4px; height: 4px; border-radius: 50%; background: #f4ff8a; box-shadow: 0 0 8px 3px rgba(220, 255, 100, .55); animation: bk-firefly 6s ease-in-out infinite; }
+@keyframes bk-firefly { 0%, 100% { opacity: 0; transform: translate(0, 0); } 20%, 60% { opacity: 1; } 40% { transform: translate(2cqw, -3cqh); opacity: .3; } 80% { transform: translate(-2cqw, -1cqh); opacity: .9; } }
+.bk-p-leaf i { width: 10px; height: 6px; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #f59e0b, #9a3412); animation: bk-leaf 9s linear infinite; }
+@keyframes bk-leaf { 0% { transform: translate(0, -8cqh) rotate(0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(7cqw, 48cqh) rotate(200deg); } 100% { transform: translate(-3cqw, 108cqh) rotate(400deg); opacity: .8; } }
+.bk-p-dust i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 236, 205, .55); animation: bk-dust 10s ease-in-out infinite; }
+@keyframes bk-dust { 0%, 100% { transform: translate(0, 0); opacity: 0; } 30%, 70% { opacity: .8; } 50% { transform: translate(4cqw, -6cqh); } }
+.bk-p-ember i { width: 4px; height: 4px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 6px 2px rgba(255, 90, 40, .7); animation: bk-ember 6s linear infinite; }
+@keyframes bk-ember { 0% { transform: translate(0, 102cqh); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(4cqw, 25cqh); opacity: 0; } }
+.bk-p-spark i { width: 3px; height: 3px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 6px 2px rgba(255, 210, 120, .6); animation: bk-spark 4s ease-in-out infinite; }
+@keyframes bk-spark { 0%, 100% { opacity: 0; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.3); } }
+
+/* ---------- Primo piano ---------- */
+.bk-fore { bottom: -1cqh; height: 21cqh; aspect-ratio: 240 / 140; background-size: contain; background-repeat: no-repeat; background-position: left bottom; }
+.bk-fore-l { left: -1%; }
+.bk-fore-r { right: -1%; transform: scaleX(-1); }
+.bk-vignette { inset: 0; background: radial-gradient(ellipse 92% 82% at 50% 45%, transparent 56%, rgba(4, 0, 10, .55) 100%); }
+.bk-rain {
+  left: 0; right: 0; top: -160px; bottom: 0; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg stroke='%23c8d7ff' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M14 4l-5 20M70 30l-5 20M120 10l-5 20M40 80l-5 20M100 70l-5 20M150 100l-5 20M20 120l-5 20M80 130l-5 20M130 140l-5 20'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  animation: bk-rain .5s linear infinite;
+}
+@keyframes bk-rain { from { transform: translate(0, 0); } to { transform: translate(-40px, 160px); } }
+
+/* ---------- Meteo ---------- */
+.wx-luna_piena .bk-moon { width: clamp(46px, 21cqh, 160px); box-shadow: 0 0 40px 14px var(--moon-glow), 0 0 160px 70px var(--moon-glow2); }
+.wx-nebbia .bk-fog { background: radial-gradient(ellipse at center, rgba(228, 228, 242, .42), transparent 70%); }
+.wx-nebbia .bk-fog-a { height: 30cqh; top: calc(var(--hz) - 14cqh); }
+.wx-nebbia .bk-fog-b { height: 38cqh; opacity: 1; }
+.wx-nebbia .bk-haze { height: 30cqh; top: calc(var(--hz) - 18cqh); background: linear-gradient(180deg, transparent, rgba(220, 220, 236, .42) 60%, transparent); }
+.wx-notte_halloween { --moon-b: #ffb347; --moon-c: #e8590c; --moon-glow: rgba(255, 140, 40, .5); --moon-glow2: rgba(255, 110, 30, .2); }
+.wx-notte_halloween .bk-haze { background: linear-gradient(180deg, transparent, rgba(255, 125, 40, .4) 66%, transparent); }
+
+/* Animazioni spente (impostazioni o sistema) */
+.bk-still *, .bk-still *::before, .bk-still *::after { animation: none !important; }
+.bk-still .bk-p-leaf, .bk-still .bk-p-ember { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bk *, .bk-front * { animation: none !important; }
+  .bk-p-leaf, .bk-p-ember { display: none; }
+}
+
+/* ---------- Piattaforme: disco con spessore, ombra e luce sul terreno ---------- */
+.bs-platform { position: absolute; left: 50%; bottom: 3%; width: 116%; height: 22%; transform: translateX(-50%); pointer-events: none; }
+.bs-platform-player { width: 124%; height: 26%; bottom: 0; }
+.bs-platform .pad-light { position: absolute; left: -35%; right: -35%; top: -70%; bottom: -60%; border-radius: 50%; background: radial-gradient(ellipse at 50% 55%, var(--light), transparent 64%); }
+.bs-platform .pad-side {
+  position: absolute; left: 0; right: 0; top: 16%; bottom: -15%; border-radius: 50%;
+  background: linear-gradient(180deg, var(--pad-side) 35%, var(--pad-side2));
+  box-shadow: 0 10px 16px rgba(0, 0, 0, .55);
+}
+.bs-platform .pad-top {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(ellipse 42% 38% at 42% 36%, rgba(255, 255, 255, .17), transparent 72%),
+    radial-gradient(ellipse at 50% 50%, var(--pad-top) 0%, var(--pad-top2) 70%, var(--pad-edge) 100%);
+  box-shadow: inset 0 2px 0 var(--pad-rim), inset 0 -5px 9px rgba(0, 0, 0, .35);
+}
+.bs-platform .pad-top::after { content: ''; position: absolute; inset: 17% 13%; border-radius: 50%; border: 2px solid var(--pad-ring); opacity: .65; }
+.bs-platform.boss .pad-top::after { border-color: #ff6a4a; box-shadow: 0 0 12px rgba(255, 90, 60, .8), inset 0 0 10px rgba(255, 90, 60, .5); opacity: 1; }
+.bs-platform.boss .pad-light { background: radial-gradient(ellipse at 50% 55%, rgba(255, 80, 50, .32), transparent 64%); }
