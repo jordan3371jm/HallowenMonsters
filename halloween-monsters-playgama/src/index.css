@@ -404,7 +404,7 @@ button .font-body, .font-body { font-family: "Nunito Variable", system-ui, sans-
 .title-stat-coins b { color: #facc15; font-size: 1.4rem; }
 
 /* Pulsanti del menu: righe piene e centrate (colonne scelte in base a quanti sono) */
-.title-tiles { --gap: .5rem; }
+.title-tiles { --gap: .5rem; gap: var(--gap); } /* lo spazio vero deve essere quello usato nel calcolo delle colonne */
 .title-tile { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); }
 @media (min-width: 768px) {
   .title-tiles { --gap: .75rem; }
@@ -448,6 +448,7 @@ button .font-body, .font-body { font-family: "Nunito Variable", system-ui, sans-
   .title-tile > span { gap: 2px; }
   .title-tile-icon { width: 24px; height: 24px; }
   .title-tile-icon svg, .title-tile-icon .gicon { width: 18px !important; height: 18px !important; }
+  .title-tile > span > span:not(.title-tile-icon) { font-size: 10px; letter-spacing: -.01em; }
   .title-stats { padding: .25rem .4rem; }
   .title-stat b { font-size: .95rem; }
   .title-stat-coins b { font-size: 1.1rem; }
