@@ -1,3 +1,33 @@
+# Halloween Monsters — versione 2.10.0
+
+## Battaglie rifatte nello stile dei giochi di cattura dei mostri
+Il gioco segue le convenzioni del genere: il nemico in alto a destra, il tuo mostro in basso a sinistra, i riquadri dei PS agli angoli e i comandi grandi. La grafica è originale e a tema Halloween: nessuna immagine, nome o musica presi da altri giochi.
+
+- **9 fondali disegnati, uno per zona.** Le prime sei si alternano a ogni ondata: Cimitero dei Sussurri, Bosco Stregato, Campi di Zucche, Palude Nebbiosa, Cripta Dimenticata, Castello della Tempesta. Le altre tre sono speciali: Valle Gelata (con la Notte Gelida), Arena della Palestra (contro i capipalestra) e Altare della Luna Rossa (contro leggendari e mitici).
+- **Cosa c'è in ogni fondale:** cielo e luna, colline o mura, monumenti (chiesa, mulino, castello, tempio), pavimento in prospettiva, nebbia, particelle (fuochi fatui, lucciole, foglie, braci, polvere) e un primo piano agli angoli.
+- **Meteo:** luna piena più grande, nebbia fitta, cielo arancione nella notte di Halloween, neve nella Notte Gelida.
+- **Mostri sul terreno:** l'orizzonte passa dietro la piattaforma nemica, così i mostri poggiano sul terreno. Prima, su computer, la piattaforma nemica sembrava galleggiare nel cielo. Su schermi larghi i due mostri si avvicinano al centro invece di stare ai bordi.
+- **Piattaforme in rilievo:** hanno spessore, ombra e luce sul terreno, nei colori della zona. Sono dorate nell'arena e rosse per i boss.
+- **Riquadri dei PS:** scuri, con una striscia nel colore del tipo e il livello in un'etichetta. La barra dei PS lascia una scia chiara dei danni appena subiti e lampeggia di rosso sotto il 20%.
+- **Già catturato:** accanto al nome dei selvatici che hai già nel Bestiario compare l'icona della zucca.
+- **Comandi:** "Lotta" è grande, in alto; Borsa, Mostri e Fuga stanno sotto, con icone in rilievo. Il riquadro dei messaggi è scuro e incorniciato, e le mosse hanno il colore del loro tipo.
+- **Inizio della lotta:** due bande si aprono e le piattaforme entrano in scena scivolando. Succede solo con le animazioni attive.
+- **Nome della zona:** su schermi larghi compare nell'etichetta in alto.
+
+## Bestiario
+Si apre dal nuovo pulsante nella schermata iniziale e contiene tutti i 100 mostri in ordine: linee evolutive dei mostri iniziali, selvatici, rari, capipalestra, leggendari e mitici.
+- **Cosa mostra:** i mostri mai incontrati sono sagome con "???". Quelli già visti mostrano nome, tipo e dove si incontrano. Di quelli catturati vedi anche statistiche al livello 50, abilità ed evoluzioni.
+- **Conteggi e filtri:** visti e catturati, filtri (tutti, catturati, mancanti) e filtro per tipo.
+- **Prima cattura:** quando catturi una specie per la prima volta compare il messaggio "I dati di ... sono stati registrati nel Bestiario!".
+- **Progressi passati:** contano già. I mostri usati nelle partite precedenti risultano catturati.
+
+## Schermata iniziale
+- **Schermi orizzontali** (telefono girato, tablet, computer): logo e mostri a sinistra, menu a destra, tutto visibile senza scorrere. Prima, sul telefono in orizzontale, "Inizia Gioco" finiva sotto il bordo, e sul computer il logo era tagliato in alto.
+- **Sfondo e statistiche:** nuovo sfondo con falce di luna e colline. Monete, partite giocate, ondata migliore e serie stanno in una sola riga.
+
+## Correzioni
+- **Finestre a tutto schermo:** sulle pagine lunghe (per esempio la scheda di un mostro nel Bestiario, sul telefono) finivano in fondo alla pagina invece di comparire sullo schermo. Era colpa dell'effetto di transizione tra le schermate, che ora si applica solo durante il passaggio.
+
 # Halloween Monsters — versione 2.9.2
 
 ## Correzioni dal QA Playgama

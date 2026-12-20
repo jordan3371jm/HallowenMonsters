@@ -8,6 +8,7 @@ import { defaultItems } from './data/items';
 import { saveAll } from './playgama';
 import { clone } from './clone';
 import { FROZEN_NIGHT_CHANCE } from './christmas';
+import { migrateDex } from './bestiary';
 
 export type Weather = 'normale' | 'luna_piena' | 'nebbia' | 'notte_halloween' | 'notte_gelida';
 
@@ -160,6 +161,8 @@ export function getDefaultPersistentData(): PersistentData {
     adCoinsDate: '',
     adCoinsWatched: 0,
     xmasGifts: [],
+    dexSeen: [],
+    dexCaught: [],
   };
 }
 
@@ -238,6 +241,7 @@ export function migratePersistentData(data: any): PersistentData {
     adCoinsDate: data.adCoinsDate || '',
     adCoinsWatched: data.adCoinsWatched || 0,
     xmasGifts: Array.isArray(data.xmasGifts) ? data.xmasGifts.filter((k: any) => typeof k === 'string').slice(-60) : [],
+    ...migrateDex(data),
   };
 }
 

@@ -1,0 +1,123 @@
+/* ---------- Bestiario ---------- */
+.dex-screen {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(168, 85, 247, .22), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(249, 115, 22, .12), transparent 70%),
+    linear-gradient(180deg, #1a0a2e 0%, #0e0619 55%, #06020c 100%);
+  padding: 12px;
+  color: #f3e8ff;
+}
+.dex-wrap { max-width: 1180px; margin: 0 auto; }
+.dex-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.dex-title {
+  font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.1; color: #f0abfc; min-width: 0;
+  text-shadow: 0 3px 0 #3b0a4a, 0 0 18px rgba(217, 70, 239, .45);
+  display: flex; align-items: center; gap: .35em;
+}
+.dex-back {
+  flex: none; min-height: 44px; padding: 8px 18px; border-radius: 12px; color: #fff;
+  background: linear-gradient(180deg, #4b5563, #374151); border: 2px solid #6b7280;
+  box-shadow: 0 4px 0 #1f2937;
+}
+.dex-back:active { transform: translateY(2px); box-shadow: 0 2px 0 #1f2937; }
+
+.dex-progress {
+  background: linear-gradient(180deg, rgba(40, 16, 64, .85), rgba(18, 8, 30, .9));
+  border: 2px solid rgba(217, 70, 239, .4); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.dex-counts { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; font-size: 14px; color: #e9d5ff; margin-bottom: 6px; flex-wrap: wrap; }
+.dex-counts b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.15em; color: #fff; }
+.dex-bar { position: relative; height: 10px; border-radius: 99px; background: rgba(0, 0, 0, .5); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+.dex-bar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #f97316, #facc15); z-index: 2; transition: width .6s; }
+.dex-bar span.seen { background: rgba(196, 181, 253, .35); z-index: 1; }
+.dex-complete { margin-top: 6px; text-align: center; color: #facc15; font-weight: 900; }
+
+.dex-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.dex-tabs { display: flex; gap: 4px; background: rgba(0, 0, 0, .35); padding: 3px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .08); }
+.dex-tabs button { min-height: 36px; padding: 4px 12px; border-radius: 9px; color: #c4b5fd; font-size: 14px; }
+.dex-tabs button.on { background: linear-gradient(180deg, #a21caf, #701a75); color: #fff; box-shadow: 0 2px 0 #3b0a4a, inset 0 1px 0 rgba(255, 255, 255, .25); }
+.dex-types { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 2px; }
+.dex-types::-webkit-scrollbar { display: none; }
+/* Telefono: la riga dei tipi scorre di lato; la sfumatura a destra fa capire che continua */
+@media (max-width: 480px) {
+  .dex-types { padding-right: 28px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+}
+.dex-type { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .35); border: 2px solid transparent; opacity: .75; }
+.dex-type.on { border-color: #fff; opacity: 1; box-shadow: 0 0 12px rgba(255, 255, 255, .4); }
+
+.dex-body { display: flex; align-items: flex-start; gap: 12px; }
+.dex-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding-bottom: 16px; }
+
+.dex-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 16px 4px 6px; border-radius: 14px; min-width: 0;
+  background: linear-gradient(180deg, #24123a, #130920);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tc) 32%, transparent), transparent 68%), linear-gradient(180deg, #24123a, #130920);
+  border: 2px solid #3b2a55;
+  border-color: color-mix(in srgb, var(--tc) 55%, #3b2a55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 4px 0 rgba(0, 0, 0, .4);
+  transition: transform .15s, box-shadow .15s;
+}
+.dex-card:hover { transform: translateY(-2px); }
+.dex-card.on { box-shadow: 0 0 0 2px #fff, 0 0 18px var(--tc), 0 4px 0 rgba(0, 0, 0, .4); }
+.dex-card img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .5)); }
+.dex-card-num { position: absolute; top: 4px; left: 7px; font: 800 10px "Nunito Variable", sans-serif; color: rgba(233, 213, 255, .75); }
+.dex-card-caught { position: absolute; top: 3px; right: 5px; line-height: 0; }
+.dex-card-name {
+  font-family: "Nunito Variable", sans-serif; font-weight: 800; font-size: 11.5px; line-height: 1.15; color: #fff;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dex-unseen .dex-card-name { color: rgba(196, 181, 253, .5); }
+.dex-silhouette { filter: brightness(0) drop-shadow(0 0 1.5px rgba(190, 160, 255, .55)) !important; opacity: .6; }
+
+/* Scheda di dettaglio: a fianco su schermi larghi, sopra la griglia su telefono */
+.dex-side { position: fixed; inset: 0; z-index: 60; background: rgba(4, 1, 10, .72); display: flex; align-items: flex-end; justify-content: center; padding: max(10px, var(--safe-t)) 10px max(10px, var(--safe-b)); animation: dex-fade .18s ease-out; }
+.dex-side-card {
+  position: relative; width: 100%; max-width: 420px; max-height: calc(var(--app-h, 100dvh) - 20px); overflow-y: auto; scrollbar-width: none;
+  background: linear-gradient(180deg, #2a1342, #140922 60%, #0d0616);
+  border: 2px solid rgba(217, 70, 239, .45); border-radius: 20px; padding: 14px 14px 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(168, 85, 247, .25);
+  animation: dex-up .22s ease-out;
+}
+.dex-side-card::-webkit-scrollbar { display: none; }
+@keyframes dex-fade { from { opacity: 0; } }
+@keyframes dex-up { from { transform: translateY(24px); opacity: 0; } }
+.dex-close { position: absolute; top: 8px; right: 8px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .15); }
+@media (min-width: 900px) {
+  .dex-side { position: sticky; top: 12px; inset: auto; z-index: auto; background: none; padding: 0; width: 380px; flex: none; animation: none; display: block; }
+  .dex-side-card { max-height: calc(var(--app-h, 100dvh) - 24px); animation: none; }
+}
+
+.dex-detail-art { position: relative; height: 170px; display: grid; place-items: center; margin-bottom: 4px; }
+.dex-detail-glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, var(--tc), transparent 62%); opacity: .45; }
+.dex-detail-pad { position: absolute; left: 50%; bottom: 10px; width: 62%; height: 26px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .18), rgba(0, 0, 0, .55) 70%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .08); }
+.dex-detail-art img { position: relative; width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .55)); }
+.dex-detail-caught { position: absolute; top: 6px; left: 6px; line-height: 0; }
+.dex-detail-head { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.dex-num { font: 800 13px "Nunito Variable", sans-serif; color: #c4b5fd; }
+.dex-detail-name { font-size: 1.6rem; line-height: 1.1; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+.dex-detail-tags { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 6px 0 4px; flex-wrap: wrap; }
+.dex-habitat { font: 800 11px "Nunito Variable", sans-serif; padding: 2px 9px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: #e9d5ff; border: 1px solid rgba(255, 255, 255, .15); text-transform: uppercase; letter-spacing: .03em; }
+.dex-habitat-legendary, .dex-habitat-mythical { background: linear-gradient(90deg, #b45309, #f59e0b); color: #fff; border-color: #fde68a; }
+.dex-habitat-gym { background: linear-gradient(90deg, #7e22ce, #a855f7); color: #fff; }
+.dex-habitat-rare { background: linear-gradient(90deg, #be185d, #ec4899); color: #fff; }
+.dex-hint { margin: 10px 0 2px; text-align: center; color: #d8b4fe; font-size: 14px; font-weight: 700; }
+.dex-block { margin-top: 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; padding: 9px 11px; }
+.dex-block h3 { font-size: 14px; color: #f0abfc; margin-bottom: 6px; letter-spacing: .03em; }
+.dex-block h3 small { font: 700 11px "Nunito Variable", sans-serif; color: #a78bfa; }
+.dex-stat { display: grid; grid-template-columns: 38px 1fr 34px; align-items: center; gap: 8px; margin: 4px 0; }
+.dex-stat-label { font: 900 11px "Nunito Variable", sans-serif; color: #e9d5ff; }
+.dex-stat-track { height: 8px; border-radius: 99px; background: rgba(0, 0, 0, .55); overflow: hidden; }
+.dex-stat-track span { display: block; height: 100%; border-radius: 99px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+.dex-stat-val { font: 800 12px "Nunito Variable", sans-serif; text-align: right; color: #fff; }
+.dex-ability { font-size: 13px; line-height: 1.35; color: #e9d5ff; }
+.dex-ability b { color: #fde68a; }
+.dex-muted { color: #a78bfa; font-size: 13px; }
+.dex-evo { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; }
+.dex-evo-step { display: flex; align-items: center; gap: 2px; }
+.dex-evo-arrow { display: flex; flex-direction: column; align-items: center; color: #c4b5fd; padding: 0 2px; }
+.dex-evo-arrow small { font: 800 10px "Nunito Variable", sans-serif; }
+.dex-evo-mon { width: 64px; height: 64px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 2px solid rgba(255, 255, 255, .1); display: grid; place-items: center; }
+.dex-evo-mon.on { border-color: var(--tc); box-shadow: 0 0 12px var(--tc); }
+.dex-evo-mon img { width: 54px; height: 54px; object-fit: contain; }

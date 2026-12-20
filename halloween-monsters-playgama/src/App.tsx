@@ -32,6 +32,7 @@ import { GameSettings, defaultSettings, normalizeSettings } from './settings';
 import { playSfx, setMusic, setAudioSettings, setPlatformAudio, setPlatformPaused, unlockAudio } from './audio';
 import { TypeBadge } from './components/TypeIcons';
 import { setPerfActive } from './perf';
+import { bestiaryCounts, withDex } from './bestiary';
 import { GIcon, Emo, ItemIcon, IconText } from './components/GameIcon';
 import type { IconName } from './icons/gameIcons';
 import {
@@ -78,6 +79,7 @@ type ChallengePeriod = 'daily' | 'weekly' | 'monthly';
 const MetaShop = lazy(() => import('./MetaShop'));
 const Statistics = lazy(() => import('./components/Statistics'));
 const Settings = lazy(() => import('./components/Settings'));
+const Bestiary = lazy(() => import('./components/Bestiary'));
 
 /** Partita in corso salvata nello Storage (senza i dati permanenti, salvati a parte). */
 interface SavedRun {
@@ -734,12 +736,13 @@ export default function App() {
       newMonsterUsage[starter.id] = (newMonsterUsage[starter.id] || 0) + 1;
       const favoriteMonster = Object.entries(newMonsterUsage)
         .sort(([,a]: [string, number], [,b]: [string, number]) => b - a)[0]?.[0] || '';
-      return {
+      // Bestiario: lo starter scelto è catturato, gli altri due sono stati visti
+      return withDex({
         ...prev,
         mostCatchesInRun: 0, // Reset per la nuova run
         monsterUsage: newMonsterUsage,
         favoriteMonster,
-      };
+      }, { caught: [starter.id], seen: selectedStarters.map(m => m.id) });
     });
     setGameState(prev => ({
       ...prev,
@@ -788,6 +791,8 @@ export default function App() {
       encounter: enc.encounter, nodeType, rewards: { candies, coins },
     };
     setActiveBattle(battle);
+    // Bestiario: i mostri che entrano subito in campo sono visti
+    setPersistentData(prev => withDex(prev, { seen: enc.enemies.slice(0, enc.encounter === 'double' ? 2 : 1).map(m => m.id) }));
     saveBattleCheckpoint(state, 'continue', battle);
     sendPlatformMessage('level_started', wave);
     setGameState(prev => ({ ...prev, phase: 'battle', battleLog: [] }));
@@ -1072,7 +1077,7 @@ export default function App() {
       const favoriteMonster = caughtIds.length
         ? Object.entries(monsterUsage).sort(([, a], [, b]) => b - a)[0]?.[0] || prev.favoriteMonster
         : prev.favoriteMonster;
-      return {
+      return withDex({
         ...prev,
         totalMonstersDefeated: prev.totalMonstersDefeated + stats.defeated,
         totalMonstersCaught: prev.totalMonstersCaught + caughtIds.length,
@@ -1082,7 +1087,7 @@ export default function App() {
         totalHealing: prev.totalHealing + stats.healing,
         monsterUsage,
         favoriteMonster,
-      };
+      }, { caught: caughtIds });
     });
     if (stats.caught.length || stats.defeated) setTimeout(() => checkAndUnlockAchievements(), 300);
   };
@@ -1098,6 +1103,11 @@ export default function App() {
     const team = result.state.team.map(m => cleanupAfterBattle(applyMetaBonusesToMonster(m, upgrades)));
     const items = result.state.items;
     setActiveBattle(null);
+    // Bestiario: evoluzioni della squadra catturate, nemici scesi in campo visti
+    setPersistentData(prev => withDex(prev, {
+      caught: team.map(m => m.id),
+      seen: result.state.enemies.filter((e, i) => i <= result.state.enemyActive || e.stats.hp <= 0).map(e => e.id),
+    }));
 
     if (result.outcome === 'victory') {
       const isGym = battle.nodeType === 'gym_leader';
@@ -1604,10 +1614,111 @@ export default function App() {
     );
   };
 
-  const renderTitle = () => (
-    <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden p-4">
-      {/* Animated Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-purple-950 via-black to-orange-950">
+  const renderTitle = () => {
+    const tiles = [
+      {
+        key: 'meta_shop',
+        gradient: 'from-purple-600 to-purple-900 group-hover:from-purple-500 group-hover:to-purple-800',
+        border: 'border-purple-400 group-hover:border-purple-300',
+        glow: 'rgba(147, 112, 219, 0.5)',
+        icon: <ShopIcon size={30} />,
+        label: t('title.meta_shop', lang),
+        badge: 0,
+        onClick: () => setGameState(prev => ({ ...prev, phase: 'meta_shop' })),
+      },
+      {
+        key: 'bestiary',
+        gradient: 'from-fuchsia-700 to-violet-950 group-hover:from-fuchsia-600 group-hover:to-violet-900',
+        border: 'border-fuchsia-400 group-hover:border-fuchsia-300',
+        glow: 'rgba(217, 70, 239, 0.45)',
+        icon: <GIcon name="book" size={30} />,
+        label: t('title.bestiary', lang),
+        badge: 0,
+        onClick: () => setGameState(prev => ({ ...prev, phase: 'bestiary' })),
+      },
+      {
+        key: 'daily_objectives',
+        gradient: 'from-blue-600 to-blue-900 group-hover:from-blue-500 group-hover:to-blue-800',
+        border: 'border-blue-400 group-hover:border-blue-300',
+        glow: 'rgba(59, 130, 246, 0.5)',
+        icon: <TargetIcon size={30} />,
+        label: t('title.daily_objectives', lang),
+        badge: [
+          ...persistentData.dailyObjectives,
+          ...persistentData.weeklyObjectives,
+          ...persistentData.monthlyObjectives,
+        ].filter(obj => obj.completed && !obj.claimed).length,
+        onClick: () => {
+          setChallengeTab('daily');
+          setGameState(prev => ({ ...prev, phase: 'daily_objectives' }));
+        },
+      },
+      {
+        key: 'achievements',
+        gradient: 'from-yellow-600 to-yellow-900 group-hover:from-yellow-500 group-hover:to-yellow-800',
+        border: 'border-yellow-400 group-hover:border-yellow-300',
+        glow: 'rgba(234, 179, 8, 0.5)',
+        icon: <TrophyIcon size={30} />,
+        label: t('title.achievements', lang),
+        badge: persistentData.achievements.filter(ach => ach.unlocked && !ach.claimed).length,
+        onClick: () => setGameState(prev => ({ ...prev, phase: 'achievements' })),
+      },
+      ...(isLeaderboardAvailable() ? [{
+        key: 'leaderboard',
+        gradient: 'from-orange-600 to-orange-900 group-hover:from-orange-500 group-hover:to-orange-800',
+        border: 'border-orange-400 group-hover:border-orange-300',
+        glow: 'rgba(249, 115, 22, 0.5)',
+        icon: <GIcon name="medal" size={30} />,
+        label: t('leaderboard.title', lang),
+        badge: 0,
+        onClick: openBoard,
+      }] : []),
+      // Il negozio compare solo quando Playgama ha prodotti con prezzo
+      ...(isPaymentsSupported() && storeCatalog.some(c => c.price) ? [{
+        key: 'store',
+        gradient: 'from-green-600 to-green-900 group-hover:from-green-500 group-hover:to-green-800',
+        border: 'border-green-400 group-hover:border-green-300',
+        glow: 'rgba(34, 197, 94, 0.5)',
+        icon: <GIcon name="cart" size={30} />,
+        label: t('store.title', lang),
+        badge: 0,
+        onClick: openStore,
+      }] : []),
+      {
+        key: 'statistics',
+        gradient: 'from-cyan-600 to-cyan-900 group-hover:from-cyan-500 group-hover:to-cyan-800',
+        border: 'border-cyan-400 group-hover:border-cyan-300',
+        glow: 'rgba(6, 182, 212, 0.5)',
+        icon: <ChartIcon size={30} />,
+        label: t('title.statistics', lang),
+        badge: 0,
+        onClick: () => setGameState(prev => ({ ...prev, phase: 'statistics' })),
+      },
+      {
+        key: 'settings',
+        gradient: 'from-gray-600 to-gray-900 group-hover:from-gray-500 group-hover:to-gray-800',
+        border: 'border-gray-400 group-hover:border-gray-300',
+        glow: 'rgba(156, 163, 175, 0.5)',
+        icon: <GearIcon size={30} />,
+        label: t('title.settings', lang),
+        badge: 0,
+        onClick: () => setGameState(prev => ({ ...prev, phase: 'settings' })),
+      },
+    ];
+    // Colonne della griglia: righe piene e centrate con qualunque numero di pulsanti
+    const n = tiles.length;
+    const cols = n <= 6 ? 3 : 4;
+    const colsWide = n <= 6 ? n : Math.ceil(n / 2);
+    const dex = bestiaryCounts(persistentData);
+    return (
+    <div className="title-screen relative flex flex-col items-center justify-center min-h-screen overflow-hidden p-4">
+      {/* Sfondo: notte con luna, colline, lucine e bagliori */}
+      <div className="absolute inset-0 bg-gradient-to-b from-purple-950 via-black to-orange-950" aria-hidden="true">
+        <div className="title-moon" />
+        <svg className="title-hills" viewBox="0 0 1200 220" preserveAspectRatio="none">
+          <path className="far" d="M0 220V120c60-18 120-30 190-16 40-34 70-52 96-40l14-46 12 44c40-10 80 6 120 22 50-40 110-58 170-34 30-30 60-42 86-26l10-30 10 30c60-8 120 14 180 34 60-24 120-30 180-14 60-12 100-6 132 6v170z" />
+          <path className="near" d="M0 220V170c80-24 170-22 250 0 70-26 150-34 230-8 40-30 90-36 130-14l8-40 8 40c50-14 110-10 160 10 80-30 170-30 250-4 70-14 110-10 164 4v62z" />
+        </svg>
         {/* Floating particles */}
         <div className="absolute inset-0 overflow-hidden">
           {particles.map((particle, i) => (
@@ -1625,20 +1736,18 @@ export default function App() {
             </div>
           ))}
         </div>
-        
+
         {/* Glowing orbs */}
         <div className="absolute top-20 left-10 w-32 h-32 bg-purple-600/20 rounded-full blur-3xl animate-pulse-slow" />
         <div className="absolute bottom-20 right-10 w-40 h-40 bg-orange-600/20 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }} />
-        <div className="absolute top-1/2 left-1/4 w-24 h-24 bg-green-600/10 rounded-full blur-2xl animate-pulse-slow" style={{ animationDelay: '4s' }} />
         {renderSnow()}
       </div>
-      
-      {/* Main Content */}
-      <div className="relative z-10 flex flex-col items-center w-full max-w-4xl">
-        {/* Title Section */}
-        <div className="text-center mb-3 [@media(max-height:620px)]:mb-1.5 md:mb-6 animate-fade-in-down">
+
+      {/* In verticale una colonna; su schermi orizzontali logo a sinistra e menu a destra */}
+      <div className="title-layout relative z-10 flex flex-col items-center w-full max-w-4xl">
+        <div className="title-hero text-center mb-3 [@media(max-height:620px)]:mb-1.5 md:mb-6 animate-fade-in-down">
           {/* Floating Halloween Icons */}
-          <div className="relative mb-2 [@media(max-height:620px)]:mb-1 md:mb-4">
+          <div className="title-art relative mb-2 [@media(max-height:620px)]:mb-1 md:mb-4">
             <div className="absolute -top-2 md:-top-8 -left-2 md:-left-12 text-3xl md:text-4xl animate-float-slow"><GIcon name="ghost" size="1em" /></div>
             <div className="absolute -top-1 md:-top-6 -right-2 md:-right-12 text-3xl md:text-4xl animate-float-slow" style={{ animationDelay: '1s' }}><GIcon name="bat" size="1.2em" /></div>
             <div className="absolute -bottom-4 -left-8 text-3xl animate-float-slow" style={{ animationDelay: '2s' }}><GIcon name={christmas ? 'snowman' : 'spider'} size="1em" /></div>
@@ -1650,26 +1759,25 @@ export default function App() {
                 src={getMonsterIconPath('gattojella') || ''}
                 alt=""
                 draggable={false}
-                className="w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(147,112,219,0.6)]"
+                className="title-mon-side w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(147,112,219,0.6)]"
                 style={{ animationDelay: '1s' }}
               />
               <img
                 src={getMonsterIconPath('sovranozucca') || ''}
                 alt=""
                 draggable={false}
-                className="w-24 h-24 [@media(max-height:620px)]:w-14 [@media(max-height:620px)]:h-14 md:w-52 md:h-52 [@media(max-height:760px)]:md:w-32 [@media(max-height:760px)]:md:h-32 object-contain animate-bounce-slow drop-shadow-[0_0_45px_rgba(255,140,0,0.65)]"
+                className="title-mon-main w-24 h-24 [@media(max-height:620px)]:w-14 [@media(max-height:620px)]:h-14 md:w-52 md:h-52 [@media(max-height:760px)]:md:w-32 [@media(max-height:760px)]:md:h-32 object-contain animate-bounce-slow drop-shadow-[0_0_45px_rgba(255,140,0,0.65)]"
               />
               <img
                 src={getMonsterIconPath('criofante') || ''}
                 alt=""
                 draggable={false}
-                className="w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(135,206,235,0.6)]"
+                className="title-mon-side w-12 h-12 [@media(max-height:620px)]:w-8 [@media(max-height:620px)]:h-8 md:w-24 md:h-24 [@media(max-height:760px)]:md:w-16 [@media(max-height:760px)]:md:h-16 object-contain animate-float-slow drop-shadow-[0_0_20px_rgba(135,206,235,0.6)]"
                 style={{ animationDelay: '2s' }}
               />
             </div>
           </div>
-          
-          {/* Title with enhanced glow */}
+
           {/* Logo: lettere colanti con contorno scuro e bagliore (contorno e ombra statici, anima solo la scala) */}
           <h1 className="title-logo font-spooky text-5xl [@media(max-height:620px)]:text-4xl md:text-8xl [@media(max-height:760px)]:md:text-7xl leading-none mb-0 md:mb-1 animate-title-glow" data-text={t('title.halloween', lang)}>
             {t('title.halloween', lang)}
@@ -1678,16 +1786,17 @@ export default function App() {
             {t('title.monsters', lang)}
           </h2>
           {christmas ? renderChristmasBanner() : (
-            <p className="text-green-400 text-sm md:text-xl mb-3 md:mb-6 [@media(max-height:760px)]:md:mb-3 italic animate-fade-in" style={{ animationDelay: '1s' }}>
+            <p className="title-tagline text-green-400 text-sm md:text-xl mb-3 md:mb-6 [@media(max-height:760px)]:md:mb-3 italic animate-fade-in" style={{ animationDelay: '1s' }}>
               {t('title.subtitle', lang)}
             </p>
           )}
         </div>
 
+        <div className="title-menu flex flex-col items-center w-full">
         {savedRun && (
           <button
             onClick={resumeRun}
-            className="relative w-72 max-w-full md:w-80 px-6 py-3 mb-3 text-lg md:text-2xl font-black text-white rounded-2xl shadow-2xl bg-gradient-to-r from-green-600 to-emerald-700 border-4 border-green-300 animate-fade-in-up"
+            className="title-continue relative w-72 max-w-full md:w-80 px-6 py-3 mb-3 text-lg md:text-2xl font-black text-white rounded-2xl shadow-2xl bg-gradient-to-r from-green-600 to-emerald-700 border-4 border-green-300 animate-fade-in-up"
           >
             <GIcon name="play" /> {t('title.continue_run', lang)} · {t('map.wave', lang)} {savedRun.state.currentWave}
           </button>
@@ -1696,24 +1805,24 @@ export default function App() {
         {/* Start Button - Enhanced */}
         <button
           onClick={startNewGame}
-          className="group relative w-72 max-w-full md:w-80 px-8 py-4 [@media(max-height:620px)]:py-2 [@media(max-height:620px)]:mb-2 md:py-5 [@media(max-height:760px)]:md:py-3 mb-3 text-2xl md:text-3xl font-black text-white rounded-2xl shadow-2xl transition-all duration-300 hover:scale-110 animate-fade-in-up overflow-hidden"
+          className="title-start group relative w-72 max-w-full md:w-80 px-8 py-4 [@media(max-height:620px)]:py-2 [@media(max-height:620px)]:mb-2 md:py-5 [@media(max-height:760px)]:md:py-3 mb-3 text-2xl md:text-3xl font-black text-white rounded-2xl shadow-2xl transition-all duration-300 hover:scale-110 animate-fade-in-up overflow-hidden"
           style={{ animationDelay: '1.2s' }}
         >
           {/* Button background with gradient */}
           <div className="absolute inset-0 bg-gradient-to-r from-orange-600 via-red-600 to-orange-700 group-hover:from-orange-500 group-hover:via-red-500 group-hover:to-orange-600 transition-all duration-300" />
-          
+
           {/* Animated border glow */}
           <div className="absolute inset-0 rounded-2xl border-4 border-orange-400 group-hover:border-orange-300 transition-all duration-300" style={{ boxShadow: '0 0 30px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 140, 0, 0.3)' }} />
-          
+
           {/* Shine effect */}
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-          
+
           <span className="relative z-10 flex items-center justify-center gap-3">
             <PlayIcon size={34} />
             <span>{t('title.start', lang)}</span>
           </span>
         </button>
-        
+
         {/* Pulsante Monete Gratis (pubblicita' premiata) */}
         {isRewardedAvailable() && (() => {
           const adCoinsLeft = getAdCoinsLeft(persistentData);
@@ -1721,7 +1830,7 @@ export default function App() {
             <button
               onClick={watchAdForCoins}
               disabled={adCoinsLeft <= 0}
-              className="group relative w-72 max-w-full md:w-80 mb-4 [@media(max-height:620px)]:mb-2 px-4 py-2.5 [@media(max-height:620px)]:py-1.5 rounded-2xl font-black text-white shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 overflow-hidden animate-fade-in-up"
+              className="title-free group relative w-72 max-w-full md:w-80 mb-4 [@media(max-height:620px)]:mb-2 px-4 py-2.5 [@media(max-height:620px)]:py-1.5 rounded-2xl font-black text-white shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 overflow-hidden animate-fade-in-up"
               style={{ animationDelay: '1.3s' }}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-yellow-600 via-amber-500 to-yellow-600 group-hover:from-yellow-500 group-hover:via-amber-400 group-hover:to-yellow-500 transition-all duration-300" />
@@ -1731,7 +1840,7 @@ export default function App() {
                 <FilmIcon size={26} />
                 <span className="flex flex-col items-start leading-tight">
                   <span className="text-base md:text-lg flex items-center gap-1.5">{t('title.free_coins', lang)} · <CoinIcon size={20} /> +{AD_COINS_REWARD}</span>
-                  <span className="text-xs font-bold text-yellow-100/90">
+                  <span className="title-free-sub text-xs font-bold text-yellow-100/90">
                     {adCoinsLeft > 0 ? `${adCoinsLeft}/${AD_COINS_DAILY_LIMIT} ${t('ad.coins_left', lang)}` : t('ad.coins_limit', lang)}
                   </span>
                 </span>
@@ -1741,101 +1850,28 @@ export default function App() {
         })()}
 
         {/* Menu Buttons Grid */}
-        <div className="flex flex-wrap justify-center gap-2 md:gap-3 w-full max-w-4xl mb-4 animate-fade-in-up" style={{ animationDelay: '1.4s' }}>
-          {([
-            {
-              key: 'meta_shop',
-              gradient: 'from-purple-600 to-purple-900 group-hover:from-purple-500 group-hover:to-purple-800',
-              border: 'border-purple-400 group-hover:border-purple-300',
-              glow: 'rgba(147, 112, 219, 0.5)',
-              icon: <ShopIcon size={30} />,
-              label: t('title.meta_shop', lang),
-              badge: 0,
-              onClick: () => setGameState(prev => ({ ...prev, phase: 'meta_shop' })),
-            },
-            {
-              key: 'daily_objectives',
-              gradient: 'from-blue-600 to-blue-900 group-hover:from-blue-500 group-hover:to-blue-800',
-              border: 'border-blue-400 group-hover:border-blue-300',
-              glow: 'rgba(59, 130, 246, 0.5)',
-              icon: <TargetIcon size={30} />,
-              label: t('title.daily_objectives', lang),
-              badge: [
-                ...persistentData.dailyObjectives,
-                ...persistentData.weeklyObjectives,
-                ...persistentData.monthlyObjectives,
-              ].filter(obj => obj.completed && !obj.claimed).length,
-              onClick: () => {
-                setChallengeTab('daily');
-                setGameState(prev => ({ ...prev, phase: 'daily_objectives' }));
-              },
-            },
-            {
-              key: 'achievements',
-              gradient: 'from-yellow-600 to-yellow-900 group-hover:from-yellow-500 group-hover:to-yellow-800',
-              border: 'border-yellow-400 group-hover:border-yellow-300',
-              glow: 'rgba(234, 179, 8, 0.5)',
-              icon: <TrophyIcon size={30} />,
-              label: t('title.achievements', lang),
-              badge: persistentData.achievements.filter(ach => ach.unlocked && !ach.claimed).length,
-              onClick: () => setGameState(prev => ({ ...prev, phase: 'achievements' })),
-            },
-            ...(isLeaderboardAvailable() ? [{
-              key: 'leaderboard',
-              gradient: 'from-orange-600 to-orange-900 group-hover:from-orange-500 group-hover:to-orange-800',
-              border: 'border-orange-400 group-hover:border-orange-300',
-              glow: 'rgba(249, 115, 22, 0.5)',
-              icon: <GIcon name="medal" size={30} />,
-              label: t('leaderboard.title', lang),
-              badge: 0,
-              onClick: openBoard,
-            }] : []),
-            // Il negozio compare solo quando Playgama ha prodotti con prezzo
-            ...(isPaymentsSupported() && storeCatalog.some(c => c.price) ? [{
-              key: 'store',
-              gradient: 'from-green-600 to-green-900 group-hover:from-green-500 group-hover:to-green-800',
-              border: 'border-green-400 group-hover:border-green-300',
-              glow: 'rgba(34, 197, 94, 0.5)',
-              icon: <GIcon name="cart" size={30} />,
-              label: t('store.title', lang),
-              badge: 0,
-              onClick: openStore,
-            }] : []),
-            {
-              key: 'statistics',
-              gradient: 'from-cyan-600 to-cyan-900 group-hover:from-cyan-500 group-hover:to-cyan-800',
-              border: 'border-cyan-400 group-hover:border-cyan-300',
-              glow: 'rgba(6, 182, 212, 0.5)',
-              icon: <ChartIcon size={30} />,
-              label: t('title.statistics', lang),
-              badge: 0,
-              onClick: () => setGameState(prev => ({ ...prev, phase: 'statistics' })),
-            },
-            {
-              key: 'settings',
-              gradient: 'from-gray-600 to-gray-900 group-hover:from-gray-500 group-hover:to-gray-800',
-              border: 'border-gray-400 group-hover:border-gray-300',
-              glow: 'rgba(156, 163, 175, 0.5)',
-              icon: <GearIcon size={30} />,
-              label: t('title.settings', lang),
-              badge: 0,
-              onClick: () => setGameState(prev => ({ ...prev, phase: 'settings' })),
-            },
-          ]).map((btn) => (
+        <div
+          className="title-tiles flex flex-wrap justify-center gap-2 md:gap-3 w-full max-w-4xl mb-4 animate-fade-in-up"
+          style={{ animationDelay: '1.4s', ['--cols' as any]: cols, ['--cols-wide' as any]: colsWide }}
+        >
+          {tiles.map((btn) => (
             <button
               key={btn.key}
               onClick={btn.onClick}
-              className="group relative basis-[calc((100%-1rem)/3)] md:basis-[calc((100%-3.75rem)/6)] grow-0 shrink-0 px-1.5 py-2 [@media(max-height:620px)]:py-1 md:px-3 md:py-3 min-h-[64px] [@media(max-height:620px)]:min-h-[50px] text-base md:text-lg font-bold text-white rounded-xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 overflow-hidden touch-manipulation"
+              className="title-tile group relative grow-0 shrink-0 px-1.5 py-2 [@media(max-height:620px)]:py-1 md:px-3 md:py-3 min-h-[64px] [@media(max-height:620px)]:min-h-[50px] text-base md:text-lg font-bold text-white rounded-xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 overflow-hidden touch-manipulation"
             >
               <div className={`absolute inset-0 bg-gradient-to-br ${btn.gradient} transition-all`} />
               <div className={`absolute inset-0 rounded-xl border-2 ${btn.border} transition-all`} style={{ boxShadow: `0 0 20px ${btn.glow}` }} />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
               <span className="relative z-10 flex flex-col items-center justify-center gap-1.5">
-                <span className="flex items-center justify-center w-9 h-9 [@media(max-height:620px)]:w-7 [@media(max-height:620px)]:h-7 md:w-11 md:h-11 rounded-full bg-black/30 border border-white/20 shadow-inner">
+                <span className="title-tile-icon flex items-center justify-center w-9 h-9 [@media(max-height:620px)]:w-7 [@media(max-height:620px)]:h-7 md:w-11 md:h-11 rounded-full bg-black/30 border border-white/20 shadow-inner">
                   {btn.icon}
                 </span>
                 <span className="text-[11px] md:text-sm leading-tight">{btn.label}</span>
               </span>
+              {btn.key === 'bestiary' && dex.caught > 0 && (
+                <span className="absolute top-1 right-1.5 z-20 text-[10px] font-body font-extrabold text-fuchsia-100/90">{dex.caught}/{dex.total}</span>
+              )}
               {btn.badge > 0 && (
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full min-w-[22px] h-[22px] px-1 flex items-center justify-center animate-pulse border-2 border-red-300 z-20">
                   {btn.badge}
@@ -1844,46 +1880,29 @@ export default function App() {
             </button>
           ))}
         </div>
-        
-        {/* Stats Card - Enhanced */}
-        <div className="relative w-full max-w-md mb-6 animate-fade-in-up" style={{ animationDelay: '1.6s' }}>
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-600/30 via-orange-600/30 to-purple-600/30 rounded-2xl blur-xl animate-pulse-slow" />
-          <div className="relative bg-black/70 rounded-2xl px-6 py-4 border-2 border-purple-500/50 shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <CoinIcon size={30} />
-                <span className="text-yellow-400 font-black text-2xl">{persistentData.cursedCoins}</span>
-              </div>
-              <div className="text-right">
-                <p className="text-gray-400 text-xs">{t('title.cursed_coins', lang)}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="bg-purple-900/40 rounded-lg px-3 py-2 border border-purple-600/50">
-                <p className="text-gray-400 text-xs">{t('title.total_runs', lang)}</p>
-                <p className="text-white font-bold text-lg">{persistentData.totalRuns}</p>
-              </div>
-              <div className="bg-orange-900/40 rounded-lg px-3 py-2 border border-orange-600/50">
-                <p className="text-gray-400 text-xs">{t('title.best_wave', lang)}</p>
-                <p className="text-white font-bold text-lg">{persistentData.bestWave}</p>
-              </div>
-            </div>
-            {persistentData.loginStreak > 0 && (
-              <div className="mt-2 text-center">
-                <p className="text-orange-400 text-sm font-bold"><GIcon name="fire" /> {t('title.login_streak', lang)}: {persistentData.loginStreak}</p>
-              </div>
-            )}
+
+        {/* Monete e record in una riga */}
+        <div className="title-stats animate-fade-in-up" style={{ animationDelay: '1.6s' }}>
+          <div className="title-stat title-stat-coins" title={t('title.cursed_coins', lang)}>
+            <CoinIcon size={26} />
+            <b>{persistentData.cursedCoins}</b>
           </div>
+          <div className="title-stat"><b>{persistentData.totalRuns}</b><small>{t('title.total_runs', lang)}</small></div>
+          <div className="title-stat"><b>{persistentData.bestWave}</b><small>{t('title.best_wave', lang)}</small></div>
+          {persistentData.loginStreak > 0 && (
+            <div className="title-stat" title={t('title.login_streak', lang)}><b className="text-orange-300"><GIcon name="fire" /> {persistentData.loginStreak}</b><small>{t('title.streak_short', lang)}</small></div>
+          )}
         </div>
+        </div>
+      </div>
 
-
-        
-        {/* Description and Warning */}
-        <div className="text-center max-w-lg mb-6 animate-fade-in" style={{ animationDelay: '1.8s' }}>
+      {/* Description and Warning */}
+      <div className="title-foot relative z-10 flex flex-col items-center">
+        <div className="text-center max-w-lg mt-5 mb-5 animate-fade-in" style={{ animationDelay: '1.8s' }}>
           <p className="text-purple-300 text-sm md:text-base mb-2">{t('title.description', lang)}</p>
           <p className="text-red-400 text-xs md:text-sm italic">{t('title.warning', lang)}</p>
         </div>
-        
+
         {/* Halloween Icons Row */}
         <div className="flex gap-4 md:gap-6 text-3xl md:text-4xl animate-fade-in" style={{ animationDelay: '2s' }}>
           <span className="animate-float-slow"><GIcon name="skull" size="1em" /></span>
@@ -1895,7 +1914,8 @@ export default function App() {
         </div>
       </div>
     </div>
-  );
+    );
+  };
 
   const renderStarterSelect = () => {
     // Barre statistiche normalizzate rispetto al migliore dei 3 starter mostrati
@@ -2306,6 +2326,7 @@ export default function App() {
           if (ok) setDoubleAdWave(gameState.currentWave);
           return ok;
         }}
+        caughtIds={persistentData.dexCaught ?? []}
         onTurn={onBattleTurn}
         onCheckpoint={saveBattleCheckpoint}
         onFinish={onBattleFinish}
@@ -2884,6 +2905,19 @@ export default function App() {
           case 'achievements': return renderAchievements();
           case 'statistics': return (
             <Statistics
+              persistentData={persistentData}
+              lang={lang}
+              onBack={() => {
+                setIsTransitioning(true);
+                setTimeout(() => {
+                  setGameState(prev => ({ ...prev, phase: 'title' }));
+                  setIsTransitioning(false);
+                }, 300);
+              }}
+            />
+          );
+          case 'bestiary': return (
+            <Bestiary
               persistentData={persistentData}
               lang={lang}
               onBack={() => {

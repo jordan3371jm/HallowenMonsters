@@ -19,10 +19,12 @@ import { playSfx, moveSfx, preloadSfx, type SfxName } from '../audio';
 import type { GameSettings } from '../settings';
 import { TypeBadge, TypeIcon } from '../components/TypeIcons';
 import { chooseBattleAction, chooseForcedSwitch, chooseMoveIndex, chooseMoveToForget, type AutoBattleMemory } from '../autopilot';
-import './battle.css';
 import { clone } from '../clone';
 import { weatherInfo } from '../progress';
 import { GIcon, Emo, ItemIcon } from '../components/GameIcon';
+import { Backdrop, BackdropFront } from './Backdrop';
+import { battleBiome } from './biomes';
+import './battle.css';
 
 export interface BattleRewards {
   candies: number;
@@ -47,6 +49,8 @@ interface Props {
   autopilot?: boolean; // l'IA sceglie le azioni al posto del giocatore
   onStopAutopilot?: () => void;
   autopilotLabel?: string; // testo accessibile del pulsante "Ferma"
+  /** Specie già catturate (Bestiario): icona sul riquadro del selvatico e messaggio alla prima cattura. */
+  caughtIds?: string[];
   onWatchDoubleAd: () => Promise<boolean>;
   onTurn: (stats: TurnStats) => void;
   /** Stato della lotta dopo ogni turno: la partita si salva qui, così ricaricare la pagina non annulla la lotta. */
@@ -132,12 +136,22 @@ const HP_LABEL: Record<Language, string> = { en: 'HP', it: 'PS', fr: 'PV', es: '
 
 function HpBar({ hp, maxHp, big, lang }: { hp: number; maxHp: number; big?: boolean; lang: Language }) {
   const shown = useTween(hp);
-  const ratio = maxHp > 0 ? Math.max(0, shown) / maxHp : 0;
+  const ratio = maxHp > 0 ? Math.max(0, Math.min(1, Math.max(0, shown) / maxHp)) : 0;
+  const target = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
+  // Barra chiara dei PS appena persi: resta un attimo e poi si accorcia
+  const [lag, setLag] = useState(target);
+  useEffect(() => {
+    if (target >= lag) { setLag(target); return; }
+    const timer = setTimeout(() => setLag(target), 450);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
   return (
-    <div className={`bs-hp ${big ? 'bs-hp-big' : ''}`}>
+    <div className={`bs-hp ${big ? 'bs-hp-big' : ''} ${ratio > 0 && ratio <= 0.2 ? 'bs-hp-danger' : ''}`}>
       <span className="bs-hp-label">{HP_LABEL[lang]}</span>
       <div className="bs-hp-track">
-        <div className="bs-hp-fill" style={{ transform: `scaleX(${Math.max(0, Math.min(1, ratio))})`, background: hpColor(ratio) }} />
+        <div className="bs-hp-lag" style={{ transform: `scaleX(${Math.max(lag, ratio)})` }} />
+        <div className="bs-hp-fill" style={{ transform: `scaleX(${ratio})`, background: hpColor(ratio) }} />
       </div>
     </div>
   );
@@ -165,19 +179,20 @@ function StageChips({ m, lang }: { m: Monster; lang: Language }) {
   );
 }
 
-function InfoBox({ m, side, lang, kind, remaining }: { m: Monster; side: 'player' | 'enemy'; lang: Language; kind: EncounterKind; remaining?: { alive: boolean }[] }) {
+function InfoBox({ m, side, lang, remaining, caught }: { m: Monster; side: 'player' | 'enemy'; lang: Language; remaining?: { alive: boolean }[]; caught?: boolean }) {
   const hpShown = useTween(m.stats.hp);
   const major = majorStatusOf(m);
   const volatile = m.status.filter(s => s !== major);
   return (
-    <div className={`bs-info bs-info-${side} ${m.isBoss ? 'bs-info-boss' : ''}`}>
+    <div className={`bs-info bs-info-${side} ${m.isBoss ? 'bs-info-boss' : ''}`} style={{ ['--tc' as any]: typeColors[m.type] }}>
       <div className="bs-info-row">
         <span className="bs-info-name">
           {m.shiny && <span className="bs-shiny" title="Shiny"><GIcon name="sparkle" size="0.9em" /></span>}
           {m.festive && <span className="bs-festive" aria-hidden="true"><GIcon name="tree" size="1em" /></span>}
           {tMonster(m.id, lang)}
         </span>
-        <span className="bs-info-lv">Lv.{m.level}</span>
+        {caught && <span className="bs-caught" title={bt('ui.caught_before', lang)} aria-label={bt('ui.caught_before', lang)}><ItemIcon id="zucca_vuota" size="1em" /></span>}
+        <span className="bs-info-lv"><small>Lv.</small>{m.level}</span>
       </div>
       <div className="bs-info-row bs-info-sub">
         <TypeIcon type={m.type} size={16} />
@@ -198,7 +213,6 @@ function InfoBox({ m, side, lang, kind, remaining }: { m: Monster; side: 'player
           {remaining.map((r, i) => <span key={i} className={`bs-party-dot ${r.alive ? '' : 'out'}`} />)}
         </div>
       )}
-      {side === 'enemy' && kind !== 'trainer' && kind !== 'gym_leader' && null}
     </div>
   );
 }
@@ -242,6 +256,12 @@ export default function BattleScreen(props: Props) {
   const [doubled, setDoubled] = useState(false);
   const [adBusy, setAdBusy] = useState(false);
   const [finishedOutcome, setFinishedOutcome] = useState<Outcome | null>(null);
+  // Apertura della lotta: due bande che si aprono e le piattaforme che scivolano in campo
+  const [introOn] = useState(() => settings.animations && !props.autopilot);
+  const [introBars, setIntroBars] = useState(introOn);
+  const caughtSet = useRef<Set<string>>(null as unknown as Set<string>);
+  if (!caughtSet.current) caughtSet.current = new Set(props.caughtIds ?? []);
+  const dexPending = useRef<string | null>(null);
 
   const arenaRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
@@ -266,6 +286,11 @@ export default function BattleScreen(props: Props) {
   }, [speed]);
 
   useEffect(() => () => { alive.current = false; }, []);
+  useEffect(() => {
+    if (!introBars) return;
+    const timer = setTimeout(() => setIntroBars(false), 1100);
+    return () => clearTimeout(timer);
+  }, [introBars]);
 
 
   const say = useCallback(async (text: string, hold = 700) => {
@@ -429,6 +454,8 @@ export default function BattleScreen(props: Props) {
           await wait(520);
         }
         if (ev.success) {
+          const capId = ev.snap.enemies[ev.snap.enemyActive]?.id;
+          if (capId && !caughtSet.current.has(capId)) { caughtSet.current.add(capId); dexPending.current = capId; }
           sfx('catch');
           fxRef.current?.burst('stars', c.x, c.y + 30, 1.3);
           setCapture({ icon, stage: 'done', shakeN: ev.shakes });
@@ -526,6 +553,13 @@ export default function BattleScreen(props: Props) {
     for (const ev of result.events) {
       if (!alive.current) return true;
       await playEvent(ev);
+      // Prima cattura della specie: registrata nel Bestiario (dopo il messaggio di cattura)
+      if (dexPending.current && ev.type === 'msg') {
+        const id = dexPending.current;
+        dexPending.current = null;
+        sfx('ui_confirm');
+        await say(bt('dex_new', lang, { m: tMonster(id, lang) }), 500);
+      }
     }
     if (!alive.current) return true;
     setBattle(result.state);
@@ -549,7 +583,7 @@ export default function BattleScreen(props: Props) {
     (async () => {
       const first = props.initial.enemies[props.initial.enemyActive] || props.initial.enemies[0];
       const second = props.initial.enemyActive === 0 ? props.initial.enemies[1] : undefined;
-      await sleep(150);
+      await sleep(introOn ? 620 : 150);
       if (cancelled) return;
       setEnemyAnim('enter');
       sfx('appear');
@@ -683,40 +717,20 @@ export default function BattleScreen(props: Props) {
   const menuPanel = panel === 'command' || panel === 'fight' || panel === 'bag' || panel === 'team' || panel === 'target' || panel === 'pp';
   const showPrompt = menuPanel && !message;
 
-  const backdrop = encounter === 'gym_leader' ? 'gym' : encounter === 'trainer' ? 'forest' : encounter === 'legendary' || encounter === 'mythical' ? 'bloodmoon' : 'graveyard';
+  const biome = battleBiome(encounter, props.wave, props.initial.weather);
+  const regionName = t(`region.${biome}`, lang);
 
   const onTapAdvance = () => { skipRef.current = true; };
 
   return (
     <div className={`bs-root ${shake ? 'bs-shake' : ''}`}>
       {/* ---------- ARENA ---------- */}
-      <div ref={arenaRef} className={`bs-arena bs-bg-${backdrop} weather-${battle.weather}`} onClick={onTapAdvance}>
-        <div className="bs-sky" aria-hidden="true">
-          <div className="bs-moon" />
-          <div className="bs-stars" />
-          <svg className="bs-silhouette" viewBox="0 0 400 120" preserveAspectRatio="none">
-            <path d="M0 120 L0 78 Q30 70 52 80 L60 52 L66 80 Q100 64 130 76 L136 40 L140 76 Q180 60 210 72 Q240 58 268 74 L274 46 L278 74 Q320 62 350 72 L356 56 L362 74 Q385 66 400 70 L400 120 Z" />
-            <g className="bs-tombs">
-              <path d="M40 104 v-16 a8 8 0 0 1 16 0 v16z" /><path d="M300 106 v-14 a7 7 0 0 1 14 0 v14z" /><path d="M330 108 h4 v-18 h4 v-4 h-4 v-4 h-4 v4 h-4 v4 h4z" />
-            </g>
-          </svg>
-          <div className="bs-ground" />
-          <svg className="bs-foreground" viewBox="0 0 400 60" preserveAspectRatio="none">
-            <path d="M0 60 L0 34 q6 -14 10 0 q4 -18 9 0 q5 -12 8 2 q6 -16 10 0 q4 -10 7 4 L52 60 Z" />
-            <path d="M400 60 L400 30 q-6 -14 -10 0 q-4 -20 -9 0 q-5 -12 -8 2 q-6 -16 -11 0 q-3 -10 -7 6 L340 60 Z" />
-          </svg>
-          <span className="bs-wisp" style={{ left: '22%', top: '66%' }} />
-          <span className="bs-wisp bs-wisp-2" style={{ left: '71%', top: '60%' }} />
-          <span className="bs-wisp bs-wisp-3" style={{ left: '48%', top: '82%' }} />
-          <div className="bs-fog bs-fog-a" /><div className="bs-fog bs-fog-b" />
-          {battle.weather === 'notte_gelida' && <div className="bs-snow" />}
-          <div className="bs-vignette" />
-          <span className="bs-bat" style={{ top: '14%', left: '12%' }}><GIcon name="bat" size="1em" /></span>
-          <span className="bs-bat bs-bat-2" style={{ top: '8%', left: '58%' }}><GIcon name="bat" size="1em" /></span>
-        </div>
+      <div ref={arenaRef} className={`bs-arena bs-biome-${biome} weather-${battle.weather} ${introOn ? 'bs-intro-on' : ''}`} onClick={onTapAdvance}>
+        <Backdrop biome={biome} weather={props.initial.weather} still={!settings.animations} />
 
         <div className="bs-kind-chip">
           <GIcon name={encounter === 'gym_leader' ? 'trophy' : encounter === 'trainer' ? 'witch' : 'moon'} /> {encounter === 'gym_leader' ? bt('ui.gym', lang) : encounter === 'trainer' ? bt('ui.trainer', lang) : bt('ui.wild', lang)}
+          {regionName && <span className="bs-chip-region">· {regionName}</span>}
           {battle.weather !== 'normale' && <span className="bs-weather"><Emo e={weatherInfo[battle.weather].emoji} size="1.1em" /></span>}
           {autopilot && props.onStopAutopilot && (
             <button
@@ -726,10 +740,18 @@ export default function BattleScreen(props: Props) {
           )}
         </div>
 
-        {enemy && <InfoBox m={enemy} side="enemy" lang={lang} kind={encounter} remaining={encounter === 'trainer' || encounter === 'gym_leader' ? remaining : undefined} />}
+        {enemy && enemyAnim !== 'hidden' && (
+          <InfoBox
+            m={enemy}
+            side="enemy"
+            lang={lang}
+            remaining={encounter === 'trainer' || encounter === 'gym_leader' ? remaining : undefined}
+            caught={battle.catchable && caughtSet.current.has(enemy.id)}
+          />
+        )}
 
         <div className="bs-field bs-field-enemy">
-          <div className={`bs-platform bs-platform-enemy ${enemy?.isBoss ? 'boss' : ''}`} />
+          <div className={`bs-platform bs-platform-enemy ${enemy?.isBoss ? 'boss' : ''}`}><i className="pad-light" /><i className="pad-side" /><i className="pad-top" /></div>
           {enemy && <Sprite m={enemy} anim={enemyAnim} refEl={enemyRef} animations={settings.animations} />}
           {capture && (
             <div className={`bs-capture bs-capture-${capture.stage}`} key={`${capture.stage}-${capture.shakeN}`}>
@@ -740,12 +762,14 @@ export default function BattleScreen(props: Props) {
         </div>
 
         <div className="bs-field bs-field-player">
-          <div className="bs-platform bs-platform-player" />
+          <div className="bs-platform bs-platform-player"><i className="pad-light" /><i className="pad-side" /><i className="pad-top" /></div>
           {player && <Sprite m={player} anim={playerAnim} flip refEl={playerRef} animations={settings.animations} />}
           {popups.filter(p => p.side === 'player').map(p => <span key={p.id} className={`bs-pop bs-pop-${p.kind}`}>{p.text}</span>)}
         </div>
 
-        {player && <InfoBox m={player} side="player" lang={lang} kind={encounter} />}
+        <BackdropFront biome={biome} weather={props.initial.weather} still={!settings.animations} />
+
+        {player && playerAnim !== 'hidden' && <InfoBox m={player} side="player" lang={lang} />}
 
         <FxCanvas ref={fxRef} enabled={settings.effects} />
         {flash && <div className={`bs-flash bs-flash-${flash}`} />}
@@ -760,10 +784,10 @@ export default function BattleScreen(props: Props) {
 
         {panel === 'command' && (
           <div className="bs-commands">
-            <button className="bs-cmd bs-cmd-fight" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('fight'); }}><GIcon name="swords" /> {bt('ui.fight', lang)}</button>
-            <button className="bs-cmd bs-cmd-bag" onClick={() => { sfx('ui_click'); setMessage(''); setBagTab(battle.catchable ? 'catch' : 'heal'); setPanel('bag'); }}><GIcon name="bag" /> {bt('ui.bag', lang)}</button>
-            <button className="bs-cmd bs-cmd-team" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('team'); }}><GIcon name="team" /> {bt('ui.team', lang)}</button>
-            <button className="bs-cmd bs-cmd-run" disabled={battle.kind !== 'wild'} onClick={() => { sfx('ui_click'); runAction({ kind: 'run' }); }}><GIcon name="run" /> {bt('ui.run', lang)}</button>
+            <button className="bs-cmd bs-cmd-fight" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('fight'); }}><span className="bs-cmd-ico"><GIcon name="swords" /></span><span className="bs-cmd-label">{bt('ui.fight', lang)}</span></button>
+            <button className="bs-cmd bs-cmd-bag" onClick={() => { sfx('ui_click'); setMessage(''); setBagTab(battle.catchable ? 'catch' : 'heal'); setPanel('bag'); }}><span className="bs-cmd-ico"><GIcon name="bag" /></span><span className="bs-cmd-label">{bt('ui.bag', lang)}</span></button>
+            <button className="bs-cmd bs-cmd-team" onClick={() => { sfx('ui_click'); setMessage(''); setPanel('team'); }}><span className="bs-cmd-ico"><GIcon name="team" /></span><span className="bs-cmd-label">{bt('ui.team', lang)}</span></button>
+            <button className="bs-cmd bs-cmd-run" disabled={battle.kind !== 'wild'} onClick={() => { sfx('ui_click'); runAction({ kind: 'run' }); }}><span className="bs-cmd-ico"><GIcon name="run" /></span><span className="bs-cmd-label">{bt('ui.run', lang)}</span></button>
           </div>
         )}
 
@@ -891,6 +915,8 @@ export default function BattleScreen(props: Props) {
           </div>
         )}
       </div>
+
+      {introBars && <div className="bs-intro" aria-hidden="true"><i /><i /></div>}
 
       {/* ---------- NUOVA MOSSA ---------- */}
       {panel === 'learn' && learnCurrent && battle.team[learnCurrent.teamIndex] && (

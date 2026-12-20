@@ -368,6 +368,15 @@ export const ICONS = {
     <path d="M8 5.5h17.5v19c0 1.6-1.2 3-2.8 3H6.5c1.6 0 2.8-1.4 2.8-3V8.5c0-1.6-.6-3-1.3-3z" fill="#f2deb0" ${S}/>
     <path d="M4 8.5c0-1.6 1.4-3 3-3s2.6 1.4 2.6 3H4z" fill="#d9bd85" ${S}/>
     <path d="M12.5 11.5h9M12.5 15.5h9M12.5 19.5h6" stroke="#9a7a45" stroke-width="1.6" stroke-linecap="round"/>`,
+  book: `
+    <path d="M7 5c0-1.1.9-2 2-2h17v21.5H9c-1.1 0-2 .9-2 2z" fill="#7b3fd0" ${S}/>
+    <path d="M7 26.5c0-1.1.9-2 2-2h17v4.5H9c-1.1 0-2-.9-2-2z" fill="#f2deb0" ${S}/>
+    <path d="M11 3.4v20.6" stroke="#4b1f8a" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M22.5 3.2v5.6l-1.6-1.2-1.6 1.2V3.2" fill="#ff8a1f" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M13.2 14c1.6-3 3.6-4.4 5.4-4.4s3.8 1.4 5.4 4.4c-1.6 3-3.6 4.4-5.4 4.4s-3.8-1.4-5.4-4.4z" fill="#ffd54a" ${S}/>
+    <circle cx="18.6" cy="14" r="2.1" fill="${O}"/><circle cx="19.3" cy="13.3" r=".7" fill="#fff"/>
+    <path d="M13.6 21h8.4" stroke="#c7a0ff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+    <path d="M13.4 6.4c.5-.9 1.2-1.5 2.1-1.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>`,
   globe: `
     <circle cx="16" cy="16" r="12.5" fill="#3fa9ff" ${S}/>
     <path d="M9 8.5c2 .6 2.6 2.6 1.6 4.4-1 1.6.4 3.4 2.4 3.4 2.4 0 2.8 2.8 1.4 4.6-1 1.4-.2 3.6.6 4.6M19.5 4.5c-.6 2 .6 3.6 2.4 4 2 .4 2.4 2.6 1 3.8-1.2 1.2-.4 3.2 1.4 3.4l3 .4" fill="#3fd07a" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>
