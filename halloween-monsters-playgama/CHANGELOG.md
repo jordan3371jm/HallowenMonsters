@@ -1,3 +1,8 @@
+# Halloween Monsters — versione 2.10.1
+
+## Correzione dal QA Playgama
+- **Titolo sul telefono in orizzontale (844×390):** con l'evento di Natale, una partita da continuare, tutti gli 8 pulsanti del menu e il banner della piattaforma, il menu non entrava nello schermo. I pulsanti andavano su tre righe invece di due, le statistiche finivano sotto il banner e i nomi "Achievements" e "Leaderboard" uscivano dai pulsanti. La causa era lo spazio tra i pulsanti, diverso da quello usato per calcolare le colonne. Ora i pulsanti stanno su due righe da quattro e i nomi, più piccoli, restano dentro.
+
 # Halloween Monsters — versione 2.10.0
 
 ## Battaglie rifatte nello stile dei giochi di cattura dei mostri
